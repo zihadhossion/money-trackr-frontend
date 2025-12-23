@@ -1,0 +1,43 @@
+{
+  "name": "Money Trackr",
+  "short_name": "MoneyTrackr",
+  "description": "Personal Income & Expense Tracker with beautiful charts and insights",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#6366f1",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["finance", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Add Expense",
+      "url": "/expenses?action=add",
+      "description": "Quickly add a new expense"
+    },
+    {
+      "name": "Add Income",
+      "url": "/income?action=add",
+      "description": "Quickly add new income"
+    },
+    {
+      "name": "Dashboard",
+      "url": "/",
+      "description": "View your financial overview"
+    }
+  ]
+}

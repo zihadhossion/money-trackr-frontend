@@ -1,0 +1,92 @@
+import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
+
+interface CategoryData {
+  category: string;
+  total: number;
+  percentage: number;
+}
+
+interface ExpenseChartProps {
+  data: CategoryData[];
+  currency?: string;
+}
+
+const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#06b6d4'];
+
+export default function ExpenseChart({ data, currency = '৳' }: ExpenseChartProps) {
+  const chartData = data.map((item, index) => ({
+    name: item.category,
+    value: item.total,
+    percentage: item.percentage,
+    color: COLORS[index % COLORS.length],
+  }));
+
+  if (data.length === 0) {
+    return (
+      <div className="p-8 h-[400px]">
+        <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-8">Expenses by Category</h3>
+        <div className="h-full flex flex-col items-center justify-center text-[var(--text-muted)] opacity-40">
+          <div className="w-20 h-20 rounded-full border-4 border-dashed border-current flex items-center justify-center mb-6">
+            <span className="text-4xl text-rose-400">📊</span>
+          </div>
+          <span className="font-black text-lg tracking-tight uppercase">No Data Found</span>
+          <p className="text-xs font-medium mt-1">Your expense distribution will appear here.</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-8">
+      <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-8">Expenses by Category</h3>
+      <div className="h-[320px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie
+              data={chartData}
+              cx="50%"
+              cy="50%"
+              innerRadius={70}
+              outerRadius={100}
+              paddingAngle={6}
+              dataKey="value"
+              stroke="none"
+              animationDuration={1500}
+              animationBegin={200}
+            >
+              {chartData.map((entry, index) => (
+                <Cell key={`cell-${index}`} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip
+              content={({ active, payload }) => {
+                if (active && payload && payload.length) {
+                  const data = payload[0].payload;
+                  return (
+                    <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-5 py-4 text-sm shadow-xl flex flex-col items-center gap-1 min-w-[140px]">
+                      <span className="font-black text-[var(--text-primary)] text-base tracking-tight">{data.name}</span>
+                      <div className="h-px bg-[var(--border-color)] w-full my-2" />
+                      <span className="font-black text-indigo-500 text-lg">{currency}{data.value.toLocaleString()}</span>
+                      <span className="text-[10px] font-bold uppercase text-[var(--text-muted)] tracking-wider">{data.percentage.toFixed(1)}% of total</span>
+                    </div>
+                  );
+                }
+                return null;
+              }}
+            />
+            <Legend
+              verticalAlign="middle"
+              align="right"
+              layout="vertical"
+              iconType="circle"
+              iconSize={8}
+              formatter={(value) => (
+                <span className="text-[11px] font-bold text-[var(--text-secondary)] ml-2">{value}</span>
+              )}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
