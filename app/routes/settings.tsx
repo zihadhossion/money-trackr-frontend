@@ -5,7 +5,6 @@ import { useTheme } from '../contexts/ThemeContext';
 
 interface Settings {
   currency: string;
-  theme: string;
   monthlyBudget: number;
 }
 
@@ -13,7 +12,6 @@ export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const [settings, setSettings] = useState<Settings>({
     currency: 'BDT',
-    theme: 'light',
     monthlyBudget: 0,
   });
   const [loading, setLoading] = useState(true);
@@ -29,11 +27,10 @@ export default function SettingsPage() {
     try {
       const res = await api.get('/users/settings');
       if (res.data.settings) {
-        setSettings(res.data.settings);
-        // Only set theme if it's different to avoid unexpected flashes/flips
-        if (res.data.settings.theme && res.data.settings.theme !== theme) {
-          setTheme(res.data.settings.theme as 'light' | 'dark');
-        }
+        setSettings({
+          currency: res.data.settings.currency || 'BDT',
+          monthlyBudget: res.data.settings.monthlyBudget || 0,
+        });
       }
     } catch (error) {
       console.error('Failed to fetch settings:', error);
@@ -46,7 +43,6 @@ export default function SettingsPage() {
     setSaving(true);
     try {
       await api.put('/users/settings', settings);
-      setTheme(settings.theme as 'light' | 'dark');
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
@@ -57,7 +53,6 @@ export default function SettingsPage() {
   };
 
   const handleThemeChange = (newTheme: string) => {
-    setSettings({ ...settings, theme: newTheme });
     setTheme(newTheme as 'light' | 'dark');
   };
 
@@ -125,12 +120,12 @@ export default function SettingsPage() {
                   <button
                     onClick={() => handleThemeChange('light')}
                     className={`flex items-center gap-4 p-5 rounded-[24px] border-2 transition-all duration-300 ${
-                      settings.theme === 'light'
+                      theme === 'light'
                         ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/10 shadow-lg shadow-indigo-500/5'
                         : 'border-[var(--border-color)] hover:border-surface-400 bg-[var(--bg-primary)]'
                     }`}
                   >
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-sm ${settings.theme === 'light' ? 'bg-white text-amber-500' : 'bg-surface-100 text-[var(--text-muted)]'}`}>
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-sm ${theme === 'light' ? 'bg-white text-amber-500' : 'bg-surface-100 text-[var(--text-muted)]'}`}>
                        <FiSun />
                     </div>
                     <div className="text-left">
@@ -141,12 +136,12 @@ export default function SettingsPage() {
                   <button
                     onClick={() => handleThemeChange('dark')}
                     className={`flex items-center gap-4 p-5 rounded-[24px] border-2 transition-all duration-300 ${
-                      settings.theme === 'dark'
+                      theme === 'dark'
                         ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/10 shadow-lg shadow-indigo-500/5'
                         : 'border-[var(--border-color)] hover:border-surface-400 bg-[var(--bg-primary)]'
                     }`}
                   >
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-sm ${settings.theme === 'dark' ? 'bg-surface-800 text-indigo-400' : 'bg-surface-100 text-[var(--text-muted)]'}`}>
+                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-xl shadow-sm ${theme === 'dark' ? 'bg-surface-800 text-indigo-400' : 'bg-surface-100 text-[var(--text-muted)]'}`}>
                        <FiMoon />
                     </div>
                     <div className="text-left">
