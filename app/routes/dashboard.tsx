@@ -90,6 +90,9 @@ export default function Dashboard() {
     );
   }
 
+  console.log(overview?.budgetLimit && overview.budgetUsed && overview.budgetUsed > 80);
+  
+
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
       {/* Header section with refined date filter pill */}
