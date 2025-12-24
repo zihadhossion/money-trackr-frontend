@@ -89,14 +89,14 @@ export default function Login() {
             <button
               onClick={handleGoogleSignIn}
               disabled={isSigningIn}
-              className="w-full flex items-center justify-center gap-4 px-8 py-5 rounded-[24px] bg-[var(--bg-primary)] border-2 border-[var(--border-color)] hover:border-indigo-500/40 hover:bg-surface-50 transition-all duration-300 shadow-sm hover:shadow-xl hover:-translate-y-1 disabled:opacity-50 group active:scale-[0.98]"
+              className="w-full flex items-center justify-center gap-4 px-8 py-5 rounded-[24px] bg-[var(--bg-primary)] border-2 border-[var(--border-color)] hover:border-indigo-500/40 hover:bg-white transition-all duration-300 shadow-sm hover:shadow-2xl hover:-translate-y-1 disabled:opacity-50 group active:scale-[0.98]"
             >
               {isSigningIn ? (
                 <div className="w-6 h-6 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
                   <FcGoogle className="w-7 h-7" />
-                  <span className="font-black text-[var(--text-primary)] tracking-tight text-lg">Continue with Google</span>
+                  <span className="font-black text-[var(--text-primary)] group-hover:text-surface-900 transition-colors duration-300 tracking-tight text-lg">Continue with Google</span>
                 </>
               )}
             </button>
