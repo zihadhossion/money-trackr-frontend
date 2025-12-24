@@ -90,9 +90,6 @@ export default function Dashboard() {
     );
   }
 
-  console.log(overview?.budgetLimit && overview.budgetUsed && overview.budgetUsed > 80);
-  
-
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
       {/* Header section with refined date filter pill */}
@@ -171,7 +168,7 @@ export default function Dashboard() {
       </div>
 
       {/* Budget status alert */}
-      {overview?.budgetLimit && overview.budgetUsed && overview.budgetUsed > 80 && (
+      {overview && overview?.budgetLimit > 0 && overview?.budgetUsed > 80 && (
         <div className={`rounded-2xl p-5 border-2 flex items-center gap-4 ${
           overview.budgetUsed >= 100 
             ? 'bg-rose-50 border-rose-100 dark:bg-rose-950/20 dark:border-rose-900/30' 
