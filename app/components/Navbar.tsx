@@ -3,12 +3,25 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX } from 'react-icons/fi';
 import { useState } from 'react';
+import api from '../services/api';
 
 export default function Navbar() {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleToggleTheme = async () => {
+    const newTheme = theme === 'light' ? 'dark' : 'light';
+    toggleTheme();
+    try {
+      if (user) {
+        await api.put('/users/settings', { theme: newTheme });
+      }
+    } catch (error) {
+      console.error('Failed to sync theme with backend:', error);
+    }
+  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -88,7 +101,7 @@ export default function Navbar() {
             
             <div className="flex gap-2">
               <button
-                onClick={toggleTheme}
+                onClick={handleToggleTheme}
                 className="flex-1 flex items-center justify-center h-10 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-color)] hover:border-indigo-500/50 hover:text-indigo-500 transition-all duration-300"
                 title="Toggle Theme"
               >
@@ -166,7 +179,7 @@ export default function Navbar() {
               
               <div className="flex gap-2">
                 <button 
-                  onClick={toggleTheme} 
+                  onClick={handleToggleTheme} 
                   className="flex-1 flex items-center justify-center h-12 rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]"
                 >
                   {theme === 'light' ? <FiMoon className="w-5 h-5" /> : <FiSun className="w-5 h-5" />}

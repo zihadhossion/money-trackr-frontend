@@ -30,7 +30,10 @@ export default function SettingsPage() {
       const res = await api.get('/users/settings');
       if (res.data.settings) {
         setSettings(res.data.settings);
-        setTheme(res.data.settings.theme as 'light' | 'dark');
+        // Only set theme if it's different to avoid unexpected flashes/flips
+        if (res.data.settings.theme && res.data.settings.theme !== theme) {
+          setTheme(res.data.settings.theme as 'light' | 'dark');
+        }
       }
     } catch (error) {
       console.error('Failed to fetch settings:', error);
