@@ -3,6 +3,7 @@ import { FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
 import api from '../services/api';
 import { format } from 'date-fns';
 import { Modal } from '../components/Modal';
+import { ConfirmModal } from '../components/ConfirmModal';
 
 interface Income {
   _id: string;
@@ -25,6 +26,8 @@ export default function IncomePage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [editingIncome, setEditingIncome] = useState<Income | null>(null);
   const [formData, setFormData] = useState({
     amount: '',
@@ -89,10 +92,17 @@ export default function IncomePage() {
     setShowModal(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this income?')) return;
+  const handleDeleteClick = (id: string) => {
+    setItemToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await api.delete(`/income/${id}`);
+      await api.delete(`/income/${itemToDelete}`);
+      setShowDeleteModal(false);
+      setItemToDelete(null);
       fetchData();
     } catch (error) {
       console.error('Failed to delete income:', error);
@@ -198,7 +208,7 @@ export default function IncomePage() {
                     <p className="font-black text-emerald-500 text-lg tracking-tight">+৳{income.amount.toLocaleString()}</p>
                   </div>
                   
-                  <div className="flex gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-2 flex-shrink-0 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => handleEdit(income)}
                       className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-indigo-500 hover:border-indigo-200 shadow-sm transition-all"
@@ -206,7 +216,7 @@ export default function IncomePage() {
                       <FiEdit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDelete(income._id)}
+                      onClick={() => handleDeleteClick(income._id)}
                       className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-rose-500 hover:border-rose-200 shadow-sm transition-all"
                     >
                       <FiTrash2 className="w-4 h-4" />
@@ -218,6 +228,14 @@ export default function IncomePage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Income"
+        message="Are you sure you want to delete this income entry? This action cannot be undone."
+      />
 
       <Modal 
         isOpen={showModal} 

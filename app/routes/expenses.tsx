@@ -3,6 +3,7 @@ import { FiPlus, FiEdit2, FiTrash2, FiFilter } from 'react-icons/fi';
 import api from '../services/api';
 import { format } from 'date-fns';
 import { Modal } from '../components/Modal';
+import { ConfirmModal } from '../components/ConfirmModal';
 
 interface Expense {
   _id: string;
@@ -25,6 +26,8 @@ export default function ExpensesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [filterCategory, setFilterCategory] = useState('');
   const [formData, setFormData] = useState({
@@ -91,10 +94,17 @@ export default function ExpensesPage() {
     setShowModal(true);
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this expense?')) return;
+  const handleDeleteClick = (id: string) => {
+    setItemToDelete(id);
+    setShowDeleteModal(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!itemToDelete) return;
     try {
-      await api.delete(`/expenses/${id}`);
+      await api.delete(`/expenses/${itemToDelete}`);
+      setShowDeleteModal(false);
+      setItemToDelete(null);
       fetchData();
     } catch (error) {
       console.error('Failed to delete expense:', error);
@@ -223,7 +233,7 @@ export default function ExpensesPage() {
                     <p className="font-black text-rose-500 text-lg tracking-tight">-৳{expense.amount.toLocaleString()}</p>
                   </div>
                   
-                  <div className="flex gap-2 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-2 flex-shrink-0 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => handleEdit(expense)}
                       className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-indigo-500 hover:border-indigo-200 shadow-sm transition-all"
@@ -231,7 +241,7 @@ export default function ExpensesPage() {
                       <FiEdit2 className="w-4 h-4" />
                     </button>
                     <button
-                      onClick={() => handleDelete(expense._id)}
+                      onClick={() => handleDeleteClick(expense._id)}
                       className="p-3 rounded-xl bg-[var(--bg-primary)] border border-[var(--border-color)] text-[var(--text-muted)] hover:text-rose-500 hover:border-rose-200 shadow-sm transition-all"
                     >
                       <FiTrash2 className="w-4 h-4" />
@@ -243,6 +253,14 @@ export default function ExpensesPage() {
           </div>
         )}
       </div>
+
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={confirmDelete}
+        title="Delete Expense"
+        message="Are you sure you want to delete this expense? This action cannot be undone."
+      />
 
       <Modal 
         isOpen={showModal} 
