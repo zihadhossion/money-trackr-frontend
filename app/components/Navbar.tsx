@@ -1,7 +1,7 @@
 import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX, FiFileText, FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX, FiFileText, FiPlus, FiEdit2, FiTrash2, FiRepeat } from 'react-icons/fi';
 import { useState, useEffect, useCallback } from 'react';
 import notesService, { Note } from '../services/notesService';
 import { Modal } from './Modal';
@@ -82,6 +82,7 @@ export default function Navbar() {
     { to: '/', icon: FiHome, label: 'Dashboard' },
     { to: '/income', icon: FiTrendingUp, label: 'Income' },
     { to: '/expenses', icon: FiTrendingDown, label: 'Expenses' },
+    { to: '/lending', icon: FiRepeat, label: 'Lending' },
     { to: '/categories', icon: FiGrid, label: 'Categories' },
     { to: '/settings', icon: FiSettings, label: 'Settings' },
   ];

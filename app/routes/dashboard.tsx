@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { FiDollarSign, FiTrendingUp, FiTrendingDown, FiPieChart, FiCalendar, FiChevronDown, FiHome } from 'react-icons/fi';
+import { FiDollarSign, FiTrendingUp, FiTrendingDown, FiPieChart, FiCalendar, FiChevronDown, FiHome, FiRepeat } from 'react-icons/fi';
 import StatCard from '../components/StatCard';
 import ExpenseChart from '../components/ExpenseChart';
 import IncomeExpenseChart from '../components/IncomeExpenseChart';
 import api from '../services/api';
+import { lendingService } from '../services/lendingService';
 
 interface Overview {
   totalIncome: number;
@@ -29,6 +30,7 @@ export default function Dashboard() {
   const [overview, setOverview] = useState<Overview | null>(null);
   const [expensesByCategory, setExpensesByCategory] = useState<CategoryData[]>([]);
   const [trends, setTrends] = useState<TrendData[]>([]);
+  const [lendingSummary, setLendingSummary] = useState({ totalLent: 0, totalBorrowed: 0 });
   const [loading, setLoading] = useState(true);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
@@ -40,15 +42,17 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
-      const [overviewRes, expensesRes, trendsRes] = await Promise.all([
+      const [overviewRes, expensesRes, trendsRes, lendingRes] = await Promise.all([
         api.get(`/dashboard/overview?year=${selectedYear}&month=${selectedMonth}`),
         api.get(`/dashboard/expenses-by-category?year=${selectedYear}&month=${selectedMonth}`),
         api.get(`/dashboard/trends?year=${selectedYear}`),
+        lendingService.getSummary(),
       ]);
 
       setOverview(overviewRes.data.overview);
       setExpensesByCategory(expensesRes.data.categories);
       setTrends(trendsRes.data.trends);
+      setLendingSummary(lendingRes as any);
     } catch (error) {
       console.error('Failed to fetch dashboard data:', error);
     } finally {
@@ -165,6 +169,28 @@ export default function Dashboard() {
           icon={<FiPieChart className="w-6 h-6" />}
           color={overview?.budgetUsed && overview.budgetUsed > 80 ? 'danger' : 'warning'}
         />
+      </div>
+
+      {/* Lending Summary Row */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+        <div className="bg-[var(--bg-primary)] p-5 rounded-3xl border border-[var(--border-color)] flex items-center gap-4 group hover:shadow-md transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-green-500/10 text-green-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+            <FiTrendingUp className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Total Lent</p>
+            <p className="text-xl font-black text-[var(--text-primary)]">{formatCurrency(lendingSummary.totalLent)}</p>
+          </div>
+        </div>
+        <div className="bg-[var(--bg-primary)] p-5 rounded-3xl border border-[var(--border-color)] flex items-center gap-4 group hover:shadow-md transition-all">
+          <div className="w-12 h-12 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+            <FiTrendingDown className="w-6 h-6" />
+          </div>
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Total Borrowed</p>
+            <p className="text-xl font-black text-[var(--text-primary)]">{formatCurrency(lendingSummary.totalBorrowed)}</p>
+          </div>
+        </div>
       </div>
 
       {/* Budget status alert */}

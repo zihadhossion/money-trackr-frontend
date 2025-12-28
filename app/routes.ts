@@ -10,6 +10,7 @@ export default [
     route("income", "routes/income.tsx"),
     route("expenses", "routes/expenses.tsx"),
     route("categories", "routes/categories.tsx"),
+    route("lending", "routes/lending.tsx"),
     route("settings", "routes/settings.tsx"),
   ]),
 ] satisfies RouteConfig;
