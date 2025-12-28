@@ -38,7 +38,14 @@ export const lendingService = {
   },
 
   update: async (id: string, data: Partial<Lending>) => {
-    const response = await axios.patch<Lending>(`/lending/${id}`, data);
+    // Sanitize payload to remove immutable fields that cause 400 Bad Request
+    const { amount, personName, type, date, dueDate, status, remainingAmount, notes } = data;
+    const cleanData = { amount, personName, type, date, dueDate, status, remainingAmount, notes };
+    
+    // Remove undefined keys so we don't send explicit undefined values (though JSON.stringify handles this, it's cleaner)
+    Object.keys(cleanData).forEach(key => cleanData[key as keyof typeof cleanData] === undefined && delete cleanData[key as keyof typeof cleanData]);
+
+    const response = await axios.patch<Lending>(`/lending/${id}`, cleanData);
     return response.data;
   },
 
