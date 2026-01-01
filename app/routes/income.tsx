@@ -29,6 +29,8 @@ export default function IncomePage() {
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [editingIncome, setEditingIncome] = useState<Income | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [formData, setFormData] = useState({
     amount: '',
     category: '',
@@ -39,13 +41,16 @@ export default function IncomePage() {
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [selectedMonth, selectedYear]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
+      const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
+      const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
+      
       const [incomesRes, categoriesRes] = await Promise.all([
-        api.get('/income'),
+        api.get(`/income?startDate=${startDate}&endDate=${endDate}`),
         api.get('/categories?type=income'),
       ]);
       setIncomes(incomesRes.data.incomes);
@@ -142,6 +147,12 @@ export default function IncomePage() {
     );
   }
 
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
+
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
       {/* Header section */}
@@ -149,17 +160,45 @@ export default function IncomePage() {
         <div>
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Income</h1>
           <p className="text-[var(--text-secondary)] font-medium mt-1.5 flex items-center gap-2">
-            Cumulative revenue: <span className="text-emerald-500 font-extrabold text-lg">৳{totalIncome.toLocaleString()}</span>
+            Monthly revenue: <span className="text-emerald-500 font-extrabold text-lg">৳{totalIncome.toLocaleString()}</span>
           </p>
         </div>
         
-        <button 
-          onClick={openAddModal} 
-          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all"
-        >
-          <FiPlus className="w-5 h-5" />
-          Add Income
-        </button>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
+            <div className="relative group">
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                className="pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer appearance-none"
+              >
+                {months.map((month, index) => (
+                  <option key={month} value={index + 1}>{month}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative group">
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                className="pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
+              >
+                {years.map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <button 
+            onClick={openAddModal} 
+            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+          >
+            <FiPlus className="w-5 h-5" />
+            Add Income
+          </button>
+        </div>
       </div>
 
       {/* Ledger style list */}

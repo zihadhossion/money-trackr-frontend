@@ -30,6 +30,8 @@ export default function ExpensesPage() {
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [filterCategory, setFilterCategory] = useState('');
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [formData, setFormData] = useState({
     amount: '',
     category: '',
@@ -40,14 +42,17 @@ export default function ExpensesPage() {
 
   useEffect(() => {
     fetchData();
-  }, [filterCategory]);
+  }, [filterCategory, selectedMonth, selectedYear]);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const categoryQuery = filterCategory ? `?category=${filterCategory}` : '';
+      const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
+      const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
+      
+      const categoryParam = filterCategory ? `&category=${filterCategory}` : '';
       const [expensesRes, categoriesRes] = await Promise.all([
-        api.get(`/expenses${categoryQuery}`),
+        api.get(`/expenses?startDate=${startDate}&endDate=${endDate}${categoryParam}`),
         api.get('/categories?type=expense'),
       ]);
       setExpenses(expensesRes.data.expenses);
@@ -144,6 +149,12 @@ export default function ExpensesPage() {
     );
   }
 
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
+
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
       {/* Header section */}
@@ -151,11 +162,37 @@ export default function ExpensesPage() {
         <div>
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Expenses</h1>
           <p className="text-[var(--text-secondary)] font-medium mt-1.5 flex items-center gap-2">
-            Total spending to date: <span className="text-rose-500 font-extrabold text-lg">৳{totalExpenses.toLocaleString()}</span>
+            Monthly spending: <span className="text-rose-500 font-extrabold text-lg">৳{totalExpenses.toLocaleString()}</span>
           </p>
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
+            <div className="relative group">
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                className="pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
+              >
+                {months.map((month, index) => (
+                  <option key={month} value={index + 1}>{month}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative group">
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                className="pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
+              >
+                {years.map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
           <div className="relative group">
             <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none group-focus-within:text-indigo-500 transition-colors" />
             <select

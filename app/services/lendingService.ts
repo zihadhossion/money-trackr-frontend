@@ -22,8 +22,15 @@ export interface CreateLendingDto {
 }
 
 export const lendingService = {
-  getAll: async () => {
-    const response = await axios.get<Lending[]>('/lending');
+  getAll: async (startDate?: string, endDate?: string) => {
+    let url = '/lending';
+    if (startDate || endDate) {
+      const params = new URLSearchParams();
+      if (startDate) params.append('startDate', startDate);
+      if (endDate) params.append('endDate', endDate);
+      url += `?${params.toString()}`;
+    }
+    const response = await axios.get<Lending[]>(url);
     return response.data;
   },
 

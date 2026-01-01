@@ -22,16 +22,21 @@ export default function LendingPage() {
   });
   const [lendingToDelete, setLendingToDelete] = useState<string | null>(null);
   const [lendingForRepayment, setLendingForRepayment] = useState<Lending | null>(null);
+  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
+  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [selectedMonth, selectedYear]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
+      const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
+      const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
+      
       const [lendingsData, summaryData] = await Promise.all([
-        lendingService.getAll(),
+        lendingService.getAll(startDate, endDate),
         lendingService.getSummary(),
       ]);
       setLendings(lendingsData);
@@ -138,21 +143,56 @@ export default function LendingPage() {
     );
   }
 
+  const months = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December'
+  ];
+  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
+
   return (
     <div className="space-y-8 pb-10">
       {/* Header section with Summary Cards */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black text-[var(--text-primary)]">Lending & Borrowing</h1>
-          <p className="text-[var(--text-muted)] mt-1 font-medium">Keep track of money you owe or are owed</p>
+          <p className="text-[var(--text-muted)] mt-1 font-medium italic">Viewing records for {months[selectedMonth - 1]} {selectedYear}</p>
         </div>
-        <button
-          onClick={openAddModal}
-          className="flex items-center justify-center gap-2 px-6 py-3.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-500/25 transition-all active:scale-95"
-        >
-          <FiPlus className="w-5 h-5" />
-          <span>New Record</span>
-        </button>
+
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
+            <div className="relative group">
+              <select
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                className="pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
+              >
+                {months.map((month, index) => (
+                  <option key={month} value={index + 1}>{month}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative group">
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                className="pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
+              >
+                {years.map((year) => (
+                  <option key={year} value={year}>{year}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <button
+            onClick={openAddModal}
+            className="flex items-center justify-center gap-2 px-6 py-3.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-2xl font-bold shadow-lg shadow-indigo-500/25 transition-all active:scale-95"
+          >
+            <FiPlus className="w-5 h-5" />
+            <span>New Record</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
