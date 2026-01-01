@@ -34,16 +34,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     initializeFirebase();
     
-    // Check if user is already logged in via cookie
+    // Check if user is already logged in via cookie or refresh token
     const checkAuth = async () => {
       try {
-        const response = await api.get('/auth/me');
+        // Try to verify existing access token cookie
+        const response = await api.get('/auth/verify');
         if (response.data.user) {
           setUser(response.data.user);
         }
-      } catch {
-        // Not authenticated, that's fine
-        setUser(null);
+      } catch (err) {
+        // Access token expired or missing, check for refresh token
+        const refreshToken = localStorage.getItem('money-trackr-refreshToken');
+        if (refreshToken) {
+          try {
+            const refreshResponse = await api.post('/auth/refresh', { refreshToken });
+            if (refreshResponse.data.user) {
+              setUser(refreshResponse.data.user);
+            }
+          } catch (refreshErr) {
+            localStorage.removeItem('money-trackr-refreshToken');
+            setUser(null);
+          }
+        } else {
+          setUser(null);
+        }
       } finally {
         setLoading(false);
       }
@@ -65,6 +79,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (response.data.success) {
         setUser(response.data.user);
+        // Save refresh token to local storage
+        if (response.data.refreshToken) {
+          localStorage.setItem('money-trackr-refreshToken', response.data.refreshToken);
+        }
       }
     } catch (err: any) {
       console.error('Sign in error:', err);
@@ -83,6 +101,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       // Clear session cookie
       await api.post('/auth/logout');
+
+      // Remove refresh token from local storage
+      localStorage.removeItem('money-trackr-refreshToken');
 
       setUser(null);
     } catch (err: any) {
