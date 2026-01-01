@@ -32,20 +32,21 @@ export default function Dashboard() {
   const [trends, setTrends] = useState<TrendData[]>([]);
   const [lendingSummary, setLendingSummary] = useState({ totalLent: 0, totalBorrowed: 0 });
   const [loading, setLoading] = useState(true);
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  // No changes to other pages (Income, Expenses, Lending)
+  const currentMonth = new Date().getMonth() + 1;
+  const currentYear = new Date().getFullYear();
 
   useEffect(() => {
     fetchDashboardData();
-  }, [selectedMonth, selectedYear]);
+  }, []);
 
   const fetchDashboardData = async () => {
     setLoading(true);
     try {
       const [overviewRes, expensesRes, trendsRes, lendingRes] = await Promise.all([
-        api.get(`/dashboard/overview?year=${selectedYear}&month=${selectedMonth}`),
-        api.get(`/dashboard/expenses-by-category?year=${selectedYear}&month=${selectedMonth}`),
-        api.get(`/dashboard/trends?year=${selectedYear}`),
+        api.get(`/dashboard/overview?year=${currentYear}&month=${currentMonth}`),
+        api.get(`/dashboard/expenses-by-category?year=${currentYear}&month=${currentMonth}`),
+        api.get(`/dashboard/trends?year=${currentYear}`),
         lendingService.getSummary(),
       ]);
 
@@ -63,13 +64,6 @@ export default function Dashboard() {
   const formatCurrency = (amount: number) => {
     return `৳${amount.toLocaleString('en-BD')}`;
   };
-
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-
-  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
 
   if (loading) {
     return (
@@ -96,7 +90,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
-      {/* Header section with refined date filter pill */}
+      {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
         <div className="min-w-0">
           <div className="flex items-center gap-3 mb-1.5">
@@ -106,38 +100,6 @@ export default function Dashboard() {
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">System Dashboard</p>
           </div>
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Overview</h1>
-        </div>
-        
-        <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl w-fit flex-shrink-0 border border-[var(--border-color)] shadow-sm">
-          <div className="pl-3 pr-1 text-indigo-500">
-            <FiCalendar className="w-5 h-5" />
-          </div>
-          
-          <div className="relative group">
-            <select
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(Number(e.target.value))}
-              className="pl-2 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-            >
-              {months.map((month, index) => (
-                <option key={month} value={index + 1}>{month}</option>
-              ))}
-            </select>
-            <FiChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none group-hover:text-indigo-500 transition-colors" />
-          </div>
-
-          <div className="relative group">
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
-            >
-              {years.map((year) => (
-                <option key={year} value={year}>{year}</option>
-              ))}
-            </select>
-            <FiChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)] pointer-events-none group-hover:text-indigo-500 transition-colors" />
-          </div>
         </div>
       </div>
 
