@@ -14,7 +14,8 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    // Prevent infinite loops if the refresh endpoint itself fails
+    if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/refresh')) {
       originalRequest._retry = true;
       const refreshToken = localStorage.getItem('money-trackr-refreshToken');
 
@@ -35,10 +36,20 @@ api.interceptors.response.use(
       } else {
         // No refresh token, redirect to login
         if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+          localStorage.removeItem('money-trackr-refreshToken'); // Ensure it's cleared just in case
           window.location.href = '/login';
         }
       }
     }
+    
+    // If it's a 401 on the refresh token endpoint, ensure we logout
+    if (error.response?.status === 401 && originalRequest.url?.includes('/auth/refresh')) {
+        localStorage.removeItem('money-trackr-refreshToken');
+        if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
+            window.location.href = '/login';
+        }
+    }
+
     return Promise.reject(error);
   }
 );
