@@ -2,22 +2,8 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from '
 import { initializeFirebase, signInWithGoogle, firebaseSignOut, getFirebaseAuth } from '../services/firebase';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import api from '../services/api';
-
-interface User {
-  uid: string;
-  email: string;
-  displayName: string;
-  photoURL: string;
-}
-
-interface AuthContextType {
-  user: User | null;
-  loading: boolean;
-  error: string | null;
-  signIn: () => Promise<void>;
-  signOut: () => Promise<void>;
-  isAuthenticated: boolean;
-}
+import type { User } from '../types/user.d';
+import type { AuthContextType } from '../types/auth.d';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 

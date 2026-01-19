@@ -1,25 +1,8 @@
 import axios from './api';
+import type { Lending, CreateLendingDto } from '../types/lending.d';
 
-export interface Lending {
-  _id: string;
-  amount: number;
-  personName: string;
-  type: 'LENT' | 'BORROWED';
-  date: string;
-  dueDate?: string;
-  status: 'PENDING' | 'PAID' | 'PARTIAL';
-  remainingAmount: number;
-  notes: string;
-}
-
-export interface CreateLendingDto {
-  amount: number;
-  personName: string;
-  type: 'LENT' | 'BORROWED';
-  date: string;
-  dueDate?: string;
-  notes?: string;
-}
+export { LendingType } from '../enums/lending-type.enum';
+export { LendingStatus } from '../enums/lending-status.enum';
 
 export const lendingService = {
   getAll: async (startDate?: string, endDate?: string) => {

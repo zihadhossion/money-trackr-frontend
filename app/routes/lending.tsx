@@ -3,7 +3,8 @@ import { FiPlus, FiEdit2, FiTrash2, FiRepeat, FiUser, FiCalendar, FiClock, FiChe
 import { format } from 'date-fns';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
-import { lendingService, Lending, CreateLendingDto } from '../services/lendingService';
+import { lendingService, LendingType, LendingStatus } from '../services/lendingService';
+import type { Lending, CreateLendingDto } from '../types/lending.d';
 
 export default function LendingPage() {
   const [lendings, setLendings] = useState<Lending[]>([]);

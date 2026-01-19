@@ -4,22 +4,8 @@ import api from '../services/api';
 import { format } from 'date-fns';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
-
-interface Expense {
-  _id: string;
-  amount: number;
-  category: string;
-  date: string;
-  notes: string;
-  isRecurring: boolean;
-}
-
-interface Category {
-  _id: string;
-  name: string;
-  icon: string;
-  color: string;
-}
+import type { Expense } from '../types/expense.d';
+import type { Category } from '../types/category.d';
 
 export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);

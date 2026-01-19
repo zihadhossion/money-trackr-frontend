@@ -4,22 +4,8 @@ import api from '../services/api';
 import { format } from 'date-fns';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
-
-interface Income {
-  _id: string;
-  amount: number;
-  category: string;
-  source: string;
-  date: string;
-  notes: string;
-}
-
-interface Category {
-  _id: string;
-  name: string;
-  icon: string;
-  color: string;
-}
+import type { Income } from '../types/income.d';
+import type { Category } from '../types/category.d';
 
 export default function IncomePage() {
   const [incomes, setIncomes] = useState<Income[]>([]);

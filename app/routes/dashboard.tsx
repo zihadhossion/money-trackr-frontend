@@ -5,26 +5,7 @@ import ExpenseChart from '../components/ExpenseChart';
 import IncomeExpenseChart from '../components/IncomeExpenseChart';
 import api from '../services/api';
 import { lendingService } from '../services/lendingService';
-
-interface Overview {
-  totalIncome: number;
-  totalExpenses: number;
-  balance: number;
-  budgetUsed: number;
-  budgetLimit: number;
-}
-
-interface CategoryData {
-  category: string;
-  total: number;
-  percentage: number;
-}
-
-interface TrendData {
-  month: string;
-  income: number;
-  expenses: number;
-}
+import type { Overview, CategoryData, TrendData } from '../types/dashboard.d';
 
 export default function Dashboard() {
   const [overview, setOverview] = useState<Overview | null>(null);

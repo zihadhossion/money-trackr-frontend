@@ -3,7 +3,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX, FiFileText, FiPlus, FiEdit2, FiTrash2, FiRepeat } from 'react-icons/fi';
 import { useState, useEffect, useCallback } from 'react';
-import notesService, { Note } from '../services/notesService';
+import notesService from '../services/notesService';
+import type { Note } from '../types/note.d';
 import { Modal } from './Modal';
 import { ConfirmModal } from './ConfirmModal';
 

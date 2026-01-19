@@ -1,10 +1,5 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
-
-interface CategoryData {
-  category: string;
-  total: number;
-  percentage: number;
-}
+import type { CategoryData } from '../types/dashboard.d';
 
 interface ExpenseChartProps {
   data: CategoryData[];

@@ -1,10 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-
-interface TrendData {
-  month: string;
-  income: number;
-  expenses: number;
-}
+import type { TrendData } from '../types/dashboard.d';
 
 interface IncomeExpenseChartProps {
   data: TrendData[];
