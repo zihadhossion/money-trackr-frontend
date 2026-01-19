@@ -1,4 +1,4 @@
-import axios from './api';
+import api from './api';
 import type { Lending, CreateLendingDto } from '../types/lending.d';
 
 export { LendingType } from '../enums/lending-type.enum';
@@ -13,17 +13,17 @@ export const lendingService = {
       if (endDate) params.append('endDate', endDate);
       url += `?${params.toString()}`;
     }
-    const response = await axios.get<Lending[]>(url);
+    const response = await api.get<Lending[]>(url);
     return response.data;
   },
 
   getSummary: async () => {
-    const response = await axios.get<{ totalLent: number; totalBorrowed: number }>('/lending/summary');
+    const response = await api.get<{ totalLent: number; totalBorrowed: number }>('/lending/summary');
     return response.data;
   },
 
   create: async (data: CreateLendingDto) => {
-    const response = await axios.post<Lending>('/lending', data);
+    const response = await api.post<Lending>('/lending', data);
     return response.data;
   },
 
@@ -35,16 +35,16 @@ export const lendingService = {
     // Remove undefined keys so we don't send explicit undefined values (though JSON.stringify handles this, it's cleaner)
     Object.keys(cleanData).forEach(key => cleanData[key as keyof typeof cleanData] === undefined && delete cleanData[key as keyof typeof cleanData]);
 
-    const response = await axios.patch<Lending>(`/lending/${id}`, cleanData);
+    const response = await api.patch<Lending>(`/lending/${id}`, cleanData);
     return response.data;
   },
 
   addRepayment: async (id: string, amount: number) => {
-    const response = await axios.post<Lending>(`/lending/${id}/repayment`, { amount });
+    const response = await api.post<Lending>(`/lending/${id}/repayment`, { amount });
     return response.data;
   },
 
   delete: async (id: string) => {
-    await axios.delete(`/lending/${id}`);
+    await api.delete(`/lending/${id}`);
   },
 };
