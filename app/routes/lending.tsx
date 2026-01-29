@@ -242,36 +242,40 @@ export default function LendingPage() {
             </div>
           ) : (
             <div className="divide-y divide-[var(--border-color)]">
-              {lendings.map((lending) => (
-                <div key={lending._id} className="p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:bg-[var(--bg-secondary)]/30 transition-colors group">
-                  <div className="flex items-center gap-4 flex-1">
-                    <div className={`w-12 h-12 rounded-2xl flex items-center justify-center flex-shrink-0 ${lending.type === LendingType.LENT ? 'bg-green-100 text-green-600 dark:bg-green-900/20' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/20'}`}>
-                      {lending.type === LendingType.LENT ? <FiTrendingUp className="w-6 h-6" /> : <FiTrendingDown className="w-6 h-6" />}
+              {lendings.map((lending, idx) => (
+                <div 
+                  key={lending._id} 
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:bg-[var(--bg-secondary)]/30 transition-colors group animate-fade-in"
+                  style={{ animationDelay: `${idx * 50}ms`, opacity: 0, animationFillMode: 'forwards' }}
+                >
+                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
+                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 ${lending.type === LendingType.LENT ? 'bg-green-100 text-green-600 dark:bg-green-900/20' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/20'}`}>
+                      {lending.type === LendingType.LENT ? <FiTrendingUp className="w-5 h-5 sm:w-6 sm:h-6" /> : <FiTrendingDown className="w-5 h-5 sm:w-6 sm:h-6" />}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-0.5">
-                        <p className="font-bold text-[var(--text-primary)] truncate">{lending.personName}</p>
+                         <p className="font-bold text-[var(--text-primary)] text-sm sm:text-base truncate">{lending.personName}</p>
                         {getStatusBadge(lending.status)}
                       </div>
-                      <div className="flex items-center gap-2 text-[10px] text-[var(--text-muted)] font-medium">
-                        <span className="flex items-center gap-1"><FiCalendar className="w-3 h-3" /> {format(new Date(lending.date), 'MMM dd, yyyy')}</span>
+                      <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-[10px] text-[var(--text-muted)] font-medium">
+                        <span className="flex items-center gap-1"><FiCalendar className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> {format(new Date(lending.date), 'MMM dd, yyyy')}</span>
                         {lending.notes && (
                           <>
-                            <span className="w-1 h-1 rounded-full bg-[var(--border-color)]" />
-                            <span className="truncate max-w-[150px]">{lending.notes}</span>
+                             <span className="w-1 h-1 rounded-full bg-[var(--border-color)]" />
+                             <span className="truncate max-w-[100px] sm:max-w-[150px]">{lending.notes}</span>
                           </>
                         )}
                       </div>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-6 pl-16 sm:pl-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-13 sm:pl-0">
                     <div className="text-left sm:text-right">
-                      <p className={`font-black text-lg ${lending.type === LendingType.LENT ? 'text-green-500' : 'text-rose-500'}`}>
+                       <p className={`font-black text-base sm:text-lg ${lending.type === LendingType.LENT ? 'text-green-500' : 'text-rose-500'}`}>
                         ৳{lending.amount.toLocaleString()}
                       </p>
                       {lending.remainingAmount !== lending.amount && (
-                        <p className="text-[10px] text-[var(--text-muted)] font-bold italic">
+                         <p className="text-[9px] sm:text-[10px] text-[var(--text-muted)] font-bold italic">
                           Rem: ৳{lending.remainingAmount.toLocaleString()}
                         </p>
                       )}
@@ -281,23 +285,23 @@ export default function LendingPage() {
                       {lending.status !== LendingStatus.PAID && (
                         <button
                           onClick={() => handleRepayClick(lending)}
-                          className="p-2.5 rounded-xl bg-green-50 text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-sm border border-green-100"
+                          className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-green-50 text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-sm border border-green-100"
                           title="Record Repayment"
                         >
-                          <FiCheckCircle className="w-4 h-4" />
+                           <FiCheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                         </button>
                       )}
                       <button
                         onClick={() => handleEdit(lending)}
-                        className="p-2.5 rounded-xl bg-indigo-50 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all shadow-sm border border-indigo-100"
+                        className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all shadow-sm border border-indigo-100"
                       >
-                        <FiEdit2 className="w-4 h-4" />
+                         <FiEdit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
                       <button
                         onClick={() => handleDeleteClick(lending._id)}
-                        className="p-2.5 rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-sm border border-rose-100"
+                        className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-sm border border-rose-100"
                       >
-                        <FiTrash2 className="w-4 h-4" />
+                         <FiTrash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                       </button>
                     </div>
                   </div>

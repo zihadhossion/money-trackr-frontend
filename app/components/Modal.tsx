@@ -30,7 +30,7 @@ export function Modal({
       />
       
       {/* Modal Container */}
-      <div className={`relative my-auto bg-[var(--bg-primary)] rounded-[2rem] border border-[var(--border-color)] p-6 sm:p-8 w-full ${maxWidth} shadow-2xl animate-in zoom-in-95 duration-300 z-10`}>
+      <div className={`relative my-auto bg-[var(--bg-primary)] rounded-[2rem] border border-[var(--border-color)] p-4 sm:p-8 w-full ${maxWidth} shadow-2xl animate-in zoom-in-95 duration-300 z-10`}>
         <div className="flex items-center justify-between mb-8">
           <div className="space-y-1">
             {title && <h2 className="text-2xl font-black text-[var(--text-primary)] tracking-tight">{title}</h2>}

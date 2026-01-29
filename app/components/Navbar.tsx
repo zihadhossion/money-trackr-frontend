@@ -229,16 +229,16 @@ export default function Navbar() {
 
       {/* Mobile Header - Fixed position */}
       <header className="lg:hidden fixed top-0 left-0 right-0 z-50 bg-[var(--bg-primary)]/80 backdrop-blur-lg border-b border-[var(--border-color)]">
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-lg shadow-md">
+        <div className="flex items-center justify-between px-3 py-3 sm:px-4 sm:py-4">
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center text-base sm:text-lg shadow-md">
               💰
             </div>
-            <h1 className="text-lg font-bold text-[var(--text-primary)]">Money Trackr</h1>
+            <h1 className="text-base sm:text-lg font-bold text-[var(--text-primary)]">Money Trackr</h1>
           </div>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2.5 rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]"
+            className="p-2 sm:p-2.5 rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)] transition-transform active:scale-90"
           >
             {mobileMenuOpen ? <FiX className="w-5 h-5" /> : <FiMenu className="w-5 h-5" />}
           </button>
@@ -247,33 +247,33 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-0 z-40 pt-16">
+        <div className="lg:hidden fixed inset-0 z-40 pt-14 sm:pt-16">
           <div className="absolute inset-0 bg-surface-900/40 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => setMobileMenuOpen(false)} />
-          <nav className="relative bg-[var(--bg-primary)] h-full max-w-[280px] p-4 flex flex-col shadow-2xl animate-in slide-in-from-left duration-300">
-            <div className="space-y-1.5 mb-6">
-              <p className="px-5 text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] mb-2">Menu</p>
+          <nav className="relative bg-[var(--bg-primary)] h-full w-[260px] sm:w-[280px] p-3 sm:p-4 flex flex-col shadow-2xl animate-in slide-in-from-left duration-300">
+            <div className="space-y-1 sm:space-y-1.5 mb-6">
+              <p className="px-4 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] mb-2">Menu</p>
               {navLinks.map((link) => (
                 <NavLink
                   key={link.to}
                   to={link.to}
                   onClick={() => setMobileMenuOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 px-5 py-3.5 rounded-2xl transition-all duration-200 ${
+                    `flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl transition-all duration-200 ${
                       isActive
                         ? 'bg-indigo-500 text-white shadow-lg shadow-indigo-500/20'
                         : 'text-[var(--text-secondary)] hover:bg-[var(--bg-tertiary)]'
                     }`
                   }
                 >
-                  <link.icon className="w-5 h-5 flex-shrink-0" />
-                  <span className="font-semibold">{link.label}</span>
+                  <link.icon className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                  <span className="font-semibold text-sm">{link.label}</span>
                 </NavLink>
               ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-2 mb-4 custom-scrollbar">
+            <div className="flex-1 overflow-y-auto px-1 sm:px-2 mb-4 custom-scrollbar">
               <div className="flex items-center justify-between px-3 mb-4 sticky top-0 bg-[var(--bg-primary)] py-1 z-10">
-                <p className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)]">My Notes</p>
+                <p className="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)]">My Notes</p>
                 <button
                   onClick={() => {
                     setCurrentNote({ title: '', content: '' });
@@ -288,16 +288,16 @@ export default function Navbar() {
               <div className="space-y-2 pb-4">
                 {notes.length === 0 ? (
                   <div className="px-3 py-4 text-center rounded-2xl border border-dashed border-[var(--border-color)]">
-                    <p className="text-[10px] font-medium text-[var(--text-muted)]">No notes yet</p>
+                    <p className="text-[9px] sm:text-[10px] font-medium text-[var(--text-muted)]">No notes yet</p>
                   </div>
                 ) : (
                   notes.map((note) => (
                     <div
                       key={note._id}
-                      className="p-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)]"
+                      className="p-2.5 sm:p-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)]"
                     >
                       <div className="flex items-start justify-between mb-1">
-                        <h4 className="font-bold text-xs text-[var(--text-primary)] truncate flex-1">{note.title}</h4>
+                        <h4 className="font-bold text-[11px] sm:text-xs text-[var(--text-primary)] truncate flex-1">{note.title}</h4>
                         <div className="flex items-center gap-2">
                           <button
                             onClick={() => handleEditNote(note)}
@@ -316,7 +316,7 @@ export default function Navbar() {
                           </button>
                         </div>
                       </div>
-                      <p className="text-[10px] text-[var(--text-secondary)] line-clamp-2">
+                      <p className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] line-clamp-2">
                         {note.content}
                       </p>
                     </div>
@@ -326,32 +326,32 @@ export default function Navbar() {
             </div>
             
             <div className="pt-4 border-t border-[var(--border-color)] mt-4">
-              <div className="flex items-center gap-3 mb-4 px-2">
+              <div className="flex items-center gap-2.5 sm:gap-3 mb-4 px-2">
                 {user?.photoURL ? (
-                  <img src={user.photoURL} alt={user.displayName} className="w-10 h-10 rounded-xl ring-2 ring-[var(--border-color)]" />
+                  <img src={user.photoURL} alt={user.displayName} className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ring-2 ring-[var(--border-color)]" />
                 ) : (
-                  <div className="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 text-indigo-500 flex items-center justify-center font-bold">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 text-indigo-500 flex items-center justify-center font-bold text-sm">
                     {user?.displayName?.charAt(0) || 'U'}
                   </div>
                 )}
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold truncate text-sm">{user?.displayName}</p>
-                  <p className="text-[10px] uppercase font-bold text-[var(--text-muted)] truncate">{user?.email}</p>
+                  <p className="font-bold truncate text-xs sm:text-sm">{user?.displayName}</p>
+                  <p className="text-[9px] sm:text-[10px] uppercase font-bold text-[var(--text-muted)] truncate">{user?.email}</p>
                 </div>
               </div>
               
               <div className="flex gap-2">
                 <button 
                   onClick={toggleTheme} 
-                  className="flex-1 flex items-center justify-center h-12 rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]"
+                  className="flex-1 flex items-center justify-center h-10 sm:h-12 rounded-xl bg-[var(--bg-secondary)] text-[var(--text-primary)]"
                 >
-                  {theme === 'light' ? <FiMoon className="w-5 h-5" /> : <FiSun className="w-5 h-5" />}
+                  {theme === 'light' ? <FiMoon className="w-4 h-4 sm:w-5 sm:h-5" /> : <FiSun className="w-4 h-4 sm:w-5 sm:h-5" />}
                 </button>
                 <button 
                   onClick={handleSignOut} 
-                  className="flex-1 flex items-center justify-center h-12 rounded-xl bg-rose-500 text-white shadow-lg shadow-rose-500/20"
+                  className="flex-1 flex items-center justify-center h-10 sm:h-12 rounded-xl bg-rose-500 text-white shadow-lg shadow-rose-500/20"
                 >
-                  <FiLogOut className="w-5 h-5" />
+                  <FiLogOut className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
               </div>
             </div>

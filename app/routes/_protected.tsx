@@ -35,7 +35,7 @@ export default function ProtectedLayout() {
       
       {/* Main content - flex-1 ensures it takes remaining space without overlap */}
       <main className="flex-1 w-full h-screen overflow-y-auto pt-16 lg:pt-0">
-        <div className="p-4 sm:p-6 lg:p-8">
+        <div className="p-3 sm:p-6 lg:p-8">
           <div className="max-w-[1400px] mx-auto animate-fade-in">
             <Outlet />
           </div>

@@ -161,26 +161,26 @@ export default function CategoriesPage() {
       </div>
 
       {/* Categories Modern Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3 sm:gap-5">
         {filteredCategories.map((category, idx) => (
           <div 
             key={category._id}
             onClick={() => handleEdit(category)}
             style={{ animationDelay: `${idx * 40}ms`, opacity: 0, animationFillMode: 'forwards' }}
-            className={`group animate-fade-in relative bg-[var(--bg-primary)] rounded-[32px] border border-[var(--border-color)] p-6 transition-all duration-300 ${
+            className={`group animate-fade-in relative bg-[var(--bg-primary)] rounded-[24px] sm:rounded-[32px] border border-[var(--border-color)] p-4 sm:p-6 transition-all duration-300 ${
               !category.isDefault ? 'cursor-pointer hover:shadow-premium hover:-translate-y-1' : ''
             }`}
           >
             <div className="flex flex-col items-center text-center">
               <div
-                className="w-16 h-16 rounded-[24px] flex items-center justify-center text-3xl mb-4 shadow-sm border border-white/40 dark:border-white/5 transition-transform group-hover:scale-110 duration-500"
+                className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl sm:rounded-[24px] flex items-center justify-center text-2xl sm:text-3xl mb-3 sm:mb-4 shadow-sm border border-white/40 dark:border-white/5 transition-transform group-hover:scale-110 duration-500"
                 style={{ backgroundColor: `${category.color}15`, color: category.color }}
               >
                 {category.icon}
               </div>
-              <p className="font-extrabold text-[var(--text-primary)] text-sm tracking-tight truncate w-full">{category.name}</p>
+              <p className="font-extrabold text-[var(--text-primary)] text-xs sm:text-sm tracking-tight truncate w-full">{category.name}</p>
               {category.isDefault && (
-                <span className="text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mt-1.5 opacity-60">System</span>
+                <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest text-[var(--text-muted)] mt-1 opacity-60">System</span>
               )}
             </div>
             
@@ -190,10 +190,10 @@ export default function CategoriesPage() {
                   e.stopPropagation();
                   handleDelete(category._id);
                 }}
-                className="absolute top-4 right-4 p-2 rounded-xl bg-surface-50 dark:bg-surface-800 text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50"
+                className="absolute top-2 right-2 sm:top-4 sm:right-4 p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-surface-50 dark:bg-surface-800 text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50"
                 title="Delete Category"
               >
-                <FiTrash2 className="w-3.5 h-3.5" />
+                <FiTrash2 className="w-3 sm:w-3.5 h-3 sm:h-3.5" />
               </button>
             )}
           </div>

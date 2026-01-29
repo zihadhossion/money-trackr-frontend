@@ -48,14 +48,14 @@ export default function StatCard({ title, value, icon, trend, color = 'primary' 
   const isGoodTrend = trend ? (trend.invertColor ? !trend.isPositive : trend.isPositive) : false;
   
   return (
-    <div className={`group bg-[var(--bg-primary)] rounded-[var(--radius-primary)] border border-[var(--border-color)] p-6 shadow-card hover:shadow-premium transition-all duration-300 ${config.border}`}>
+    <div className={`group bg-[var(--bg-primary)] rounded-[var(--radius-primary)] border border-[var(--border-color)] p-4 sm:p-6 shadow-card hover:shadow-premium transition-all duration-300 ${config.border}`}>
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-[0.1em] mb-1.5">
             {title}
           </p>
           <div className="flex items-baseline gap-1">
-            <h3 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] tracking-tight truncate">
+            <h3 className="text-xl sm:text-3xl font-black text-[var(--text-primary)] tracking-tight truncate">
               {value}
             </h3>
           </div>

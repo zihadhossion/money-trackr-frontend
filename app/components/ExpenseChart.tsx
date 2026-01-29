@@ -32,17 +32,17 @@ export default function ExpenseChart({ data, currency = '৳' }: ExpenseChartPro
   }
 
   return (
-    <div className="p-5 sm:p-8">
+    <div className="p-4 sm:p-8">
       <h3 className="text-[10px] sm:text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-6 sm:mb-8">Expenses by Category</h3>
-      <div className="h-[320px]">
+      <div className="h-[280px] sm:h-[320px]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={chartData}
               cx="50%"
               cy="50%"
-              innerRadius={70}
-              outerRadius={100}
+              innerRadius={50}
+              outerRadius={80}
               paddingAngle={6}
               dataKey="value"
               stroke="none"
@@ -58,11 +58,11 @@ export default function ExpenseChart({ data, currency = '৳' }: ExpenseChartPro
                 if (active && payload && payload.length) {
                   const data = payload[0].payload;
                   return (
-                    <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-5 py-4 text-sm shadow-xl flex flex-col items-center gap-1 min-w-[140px]">
-                      <span className="font-black text-[var(--text-primary)] text-base tracking-tight">{data.name}</span>
-                      <div className="h-px bg-[var(--border-color)] w-full my-2" />
-                      <span className="font-black text-indigo-500 text-lg">{currency}{data.value.toLocaleString()}</span>
-                      <span className="text-[10px] font-bold uppercase text-[var(--text-muted)] tracking-wider">{data.percentage.toFixed(1)}% of total</span>
+                    <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-2xl px-4 py-3 text-xs sm:text-sm shadow-xl flex flex-col items-center gap-1 min-w-[120px] sm:min-w-[140px]">
+                      <span className="font-black text-[var(--text-primary)] text-sm sm:text-base tracking-tight">{data.name}</span>
+                      <div className="h-px bg-[var(--border-color)] w-full my-1 sm:my-2" />
+                      <span className="font-black text-indigo-500 text-base sm:text-lg">{currency}{data.value.toLocaleString()}</span>
+                      <span className="text-[9px] sm:text-[10px] font-bold uppercase text-[var(--text-muted)] tracking-wider">{data.percentage.toFixed(1)}% of total</span>
                     </div>
                   );
                 }
@@ -74,10 +74,10 @@ export default function ExpenseChart({ data, currency = '৳' }: ExpenseChartPro
               align="center"
               layout="horizontal"
               iconType="circle"
-              iconSize={8}
-              wrapperStyle={{ paddingTop: '20px' }}
+              iconSize={6}
+              wrapperStyle={{ paddingTop: '10px' }}
               formatter={(value) => (
-                <span className="text-[10px] font-bold text-[var(--text-secondary)] ml-1">{value}</span>
+                <span className="text-[9px] sm:text-[10px] font-bold text-[var(--text-secondary)] ml-1">{value}</span>
               )}
             />
           </PieChart>
