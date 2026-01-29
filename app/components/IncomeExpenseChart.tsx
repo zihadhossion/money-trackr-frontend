@@ -23,8 +23,8 @@ export default function IncomeExpenseChart({ data, currency = '৳' }: IncomeExp
   }
 
   return (
-    <div className="p-8">
-      <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-8">Income vs Expenses</h3>
+    <div className="p-5 sm:p-8">
+      <h3 className="text-[10px] sm:text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-6 sm:mb-8">Income vs Expenses</h3>
       <div className="h-[320px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data} margin={{ top: 5, right: 10, left: -20, bottom: 5 }}>
@@ -71,8 +71,8 @@ export default function IncomeExpenseChart({ data, currency = '৳' }: IncomeExp
               wrapperStyle={{ paddingBottom: '30px', top: -10 }}
               formatter={(value) => <span className="text-[10px] font-black uppercase tracking-wider text-[var(--text-secondary)] ml-1">{value}</span>}
             />
-            <Bar dataKey="income" name="Income" fill="#10b981" radius={[4, 4, 4, 4]} barSize={32} />
-            <Bar dataKey="expenses" name="Expenses" fill="#ef4444" radius={[4, 4, 4, 4]} barSize={32} />
+            <Bar dataKey="income" name="Income" fill="#10b981" radius={[4, 4, 4, 4]} barSize={16} />
+            <Bar dataKey="expenses" name="Expenses" fill="#ef4444" radius={[4, 4, 4, 4]} barSize={16} />
           </BarChart>
         </ResponsiveContainer>
       </div>

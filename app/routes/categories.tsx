@@ -124,12 +124,12 @@ export default function CategoriesPage() {
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
         <div>
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Categories</h1>
-          <p className="text-[var(--text-secondary)] font-medium mt-1.5">Organize your finances with custom labels.</p>
+          <p className="text-[var(--text-secondary)] font-medium mt-1.5 line-clamp-1 sm:line-clamp-none">Organize your finances with custom labels.</p>
         </div>
         
         <button 
           onClick={openAddModal} 
-          className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 transition-all"
+          className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 transition-all active:scale-95"
         >
           <FiPlus className="w-5 h-5" />
           New Category

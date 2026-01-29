@@ -144,21 +144,21 @@ export default function ExpensesPage() {
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
       {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        <div>
+      <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-6">
+        <div className="space-y-1">
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Expenses</h1>
-          <p className="text-[var(--text-secondary)] font-medium mt-1.5 flex items-center gap-2">
+          <p className="text-[var(--text-secondary)] font-medium flex items-center gap-2">
             Monthly spending: <span className="text-rose-500 font-extrabold text-lg">৳{totalExpenses.toLocaleString()}</span>
           </p>
         </div>
         
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col sm:flex-row xl:items-center gap-3">
           <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
-            <div className="relative group">
+            <div className="relative group flex-1 sm:flex-initial">
               <select
                 value={selectedMonth}
                 onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
+                className="w-full pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
               >
                 {months.map((month, index) => (
                   <option key={month} value={index + 1}>{month}</option>
@@ -166,11 +166,11 @@ export default function ExpensesPage() {
               </select>
             </div>
 
-            <div className="relative group">
+            <div className="relative group flex-1 sm:flex-initial">
               <select
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
+                className="w-full pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
               >
                 {years.map((year) => (
                   <option key={year} value={year}>{year}</option>
@@ -179,12 +179,12 @@ export default function ExpensesPage() {
             </div>
           </div>
 
-          <div className="relative group">
+          <div className="relative group flex-1 xl:flex-initial">
             <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none group-focus-within:text-indigo-500 transition-colors" />
             <select
               value={filterCategory}
               onChange={e => setFilterCategory(e.target.value)}
-              className="pl-10 pr-6 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all appearance-none cursor-pointer"
+              className="w-full pl-10 pr-6 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all appearance-none cursor-pointer"
             >
               <option value="">All Categories</option>
               {categories.map(cat => (
@@ -195,7 +195,7 @@ export default function ExpensesPage() {
           
           <button 
             onClick={openAddModal} 
-            className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all"
+            className="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 hover:shadow-indigo-500/40 hover:-translate-y-0.5 active:translate-y-0 transition-all"
           >
             <FiPlus className="w-5 h-5" />
             Add Expense
@@ -306,7 +306,7 @@ export default function ExpensesPage() {
               />
             </div>
             
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                <div className="space-y-1.5">
                  <label className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest pl-1">Category</label>
                  <select

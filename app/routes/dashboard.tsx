@@ -72,15 +72,15 @@ export default function Dashboard() {
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
       {/* Header section */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div className="min-w-0">
-          <div className="flex items-center gap-3 mb-1.5">
+          <div className="flex items-center gap-3 mb-1">
             <div className="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-500 flex items-center justify-center">
               <FiHome className="w-5 h-5" />
             </div>
             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">System Dashboard</p>
           </div>
-          <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Overview</h1>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Overview</h1>
         </div>
       </div>
 

@@ -32,8 +32,8 @@ export default function ExpenseChart({ data, currency = '৳' }: ExpenseChartPro
   }
 
   return (
-    <div className="p-8">
-      <h3 className="text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-8">Expenses by Category</h3>
+    <div className="p-5 sm:p-8">
+      <h3 className="text-[10px] sm:text-sm font-bold uppercase tracking-widest text-[var(--text-muted)] mb-6 sm:mb-8">Expenses by Category</h3>
       <div className="h-[320px]">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
@@ -70,13 +70,14 @@ export default function ExpenseChart({ data, currency = '৳' }: ExpenseChartPro
               }}
             />
             <Legend
-              verticalAlign="middle"
-              align="right"
-              layout="vertical"
+              verticalAlign="bottom"
+              align="center"
+              layout="horizontal"
               iconType="circle"
               iconSize={8}
+              wrapperStyle={{ paddingTop: '20px' }}
               formatter={(value) => (
-                <span className="text-[11px] font-bold text-[var(--text-secondary)] ml-2">{value}</span>
+                <span className="text-[10px] font-bold text-[var(--text-secondary)] ml-1">{value}</span>
               )}
             />
           </PieChart>

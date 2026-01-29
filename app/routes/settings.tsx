@@ -70,9 +70,9 @@ export default function SettingsPage() {
   return (
     <div className="space-y-8 max-w-3xl w-full animate-fade-in">
       {/* Header */}
-      <div>
+      <div className="space-y-1">
         <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">System Settings</h1>
-        <p className="text-[var(--text-secondary)] font-medium mt-1.5 flex items-center gap-2">
+        <p className="text-[var(--text-secondary)] font-medium flex items-center gap-2">
            Customize your workstation experience.
         </p>
       </div>
@@ -199,7 +199,7 @@ export default function SettingsPage() {
         </section>
 
         {/* Global Save Action */}
-        <div className="flex items-center justify-between p-8 bg-[var(--bg-primary)] rounded-[32px] border-2 border-indigo-500/20 shadow-premium group">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-6 sm:p-8 bg-[var(--bg-primary)] rounded-[32px] border-2 border-indigo-500/20 shadow-premium group gap-6">
            <div>
               <p className="font-black text-[var(--text-primary)] text-lg tracking-tight group-hover:text-indigo-500 transition-colors">Apply System Changes</p>
               <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Commit configuration to cloud server</p>
@@ -207,7 +207,7 @@ export default function SettingsPage() {
            <button
              onClick={handleSave}
              disabled={saving}
-             className={`flex items-center gap-3 px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl transition-all active:scale-95 disabled:opacity-50 ${
+             className={`flex items-center justify-center gap-3 px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl transition-all active:scale-95 disabled:opacity-50 ${
                 saved 
                 ? 'bg-emerald-500 text-white shadow-emerald-500/20' 
                 : 'bg-indigo-500 text-white shadow-indigo-500/20 hover:bg-indigo-600 hover:-translate-y-1'
