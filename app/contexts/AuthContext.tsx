@@ -1,6 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { initializeFirebase, signInWithGoogle, firebaseSignOut, getFirebaseAuth } from '../services/firebase';
-import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
+import { useGoogleLogin } from '@react-oauth/google';
 import api from '../services/api';
 import type { User } from '../types/user.d';
 import type { AuthContextType } from '../types/auth.d';
@@ -18,8 +17,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    initializeFirebase();
-    
     // Check if user is already logged in via cookie or refresh token
     const checkAuth = async () => {
       try {
@@ -52,29 +49,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, []);
 
+  const googleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      try {
+        setLoading(true);
+        setError(null);
+        // Send Google access token to backend
+        const response = await api.post('/auth/login', { accessToken: tokenResponse.access_token });
+
+        if (response.data.success) {
+          setUser(response.data.user);
+          // Save refresh token to local storage
+          if (response.data.refreshToken) {
+            localStorage.setItem('money-trackr-refreshToken', response.data.refreshToken);
+          }
+        }
+      } catch (err: any) {
+        console.error('Sign in API error:', err);
+        setError(err.response?.data?.message || err.message || 'Failed to authenticate with server');
+      } finally {
+        setLoading(false);
+      }
+    },
+    onError: (errorResponse) => {
+      console.error('Google login error:', errorResponse);
+      setError('Failed to sign in with Google');
+      setLoading(false);
+    }
+  });
+
   const signIn = async () => {
     setLoading(true);
     setError(null);
-
     try {
-      // Sign in with Google via Firebase
-      const { idToken} = await signInWithGoogle();
-
-      // Send token to backend for verification and cookie creation
-      const response = await api.post('/auth/login', { idToken });
-
-      if (response.data.success) {
-        setUser(response.data.user);
-        // Save refresh token to local storage
-        if (response.data.refreshToken) {
-          localStorage.setItem('money-trackr-refreshToken', response.data.refreshToken);
-        }
-      }
+      googleLogin();
     } catch (err: any) {
-      console.error('Sign in error:', err);
-      setError(err.message || 'Failed to sign in');
-      throw err;
-    } finally {
+      console.error('Sign in trigger error:', err);
+      setError(err.message || 'Failed to trigger sign in');
       setLoading(false);
     }
   };
@@ -82,9 +93,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = async () => {
     setLoading(true);
     try {
-      // Sign out from Firebase
-      await firebaseSignOut();
-
       // Clear session cookie
       await api.post('/auth/logout');
 
