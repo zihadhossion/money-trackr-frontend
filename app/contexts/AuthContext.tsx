@@ -26,19 +26,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setUser(response.data.user);
         }
       } catch (err) {
-        // Access token expired or missing, check for refresh token
-        const refreshToken = localStorage.getItem('money-trackr-refreshToken');
-        if (refreshToken) {
-          try {
-            const refreshResponse = await api.post('/auth/refresh', { refreshToken });
-            if (refreshResponse.data.user) {
-              setUser(refreshResponse.data.user);
-            }
-          } catch (refreshErr) {
-            localStorage.removeItem('money-trackr-refreshToken');
-            setUser(null);
+        // Access token expired or missing, attempt to refresh token via cookie
+        try {
+          const refreshResponse = await api.post('/auth/refresh');
+          if (refreshResponse.data.user) {
+            setUser(refreshResponse.data.user);
           }
-        } else {
+        } catch (refreshErr) {
           setUser(null);
         }
       } finally {
@@ -59,10 +53,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
         if (response.data.success) {
           setUser(response.data.user);
-          // Save refresh token to local storage
-          if (response.data.refreshToken) {
-            localStorage.setItem('money-trackr-refreshToken', response.data.refreshToken);
-          }
         }
       } catch (err: any) {
         console.error('Sign in API error:', err);
@@ -95,9 +85,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       // Clear session cookie
       await api.post('/auth/logout');
-
-      // Remove refresh token from local storage
-      localStorage.removeItem('money-trackr-refreshToken');
 
       setUser(null);
     } catch (err: any) {

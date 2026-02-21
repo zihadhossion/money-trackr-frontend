@@ -17,26 +17,16 @@ api.interceptors.response.use(
     // Prevent infinite loops if the refresh endpoint itself fails
     if (error.response?.status === 401 && !originalRequest._retry && !originalRequest.url?.includes('/auth/refresh')) {
       originalRequest._retry = true;
-      const refreshToken = localStorage.getItem('money-trackr-refreshToken');
 
-      if (refreshToken) {
-        try {
-          // Attempt to refresh token
-          await api.post('/auth/refresh', { refreshToken });
-          
-          // Retry the original request
-          return api(originalRequest);
-        } catch (refreshError) {
-          // Refresh failed, clear token and redirect to login
-          localStorage.removeItem('money-trackr-refreshToken');
-          if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-            window.location.href = '/login';
-          }
-        }
-      } else {
-        // No refresh token, redirect to login
+      try {
+        // Attempt to refresh token (cookie will be sent automatically)
+        await api.post('/auth/refresh');
+        
+        // Retry the original request
+        return api(originalRequest);
+      } catch (refreshError) {
+        // Refresh failed, redirect to login
         if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
-          localStorage.removeItem('money-trackr-refreshToken'); // Ensure it's cleared just in case
           window.location.href = '/login';
         }
       }
@@ -44,7 +34,6 @@ api.interceptors.response.use(
     
     // If it's a 401 on the refresh token endpoint, ensure we logout
     if (error.response?.status === 401 && originalRequest.url?.includes('/auth/refresh')) {
-        localStorage.removeItem('money-trackr-refreshToken');
         if (typeof window !== 'undefined' && !window.location.pathname.includes('/login')) {
             window.location.href = '/login';
         }
