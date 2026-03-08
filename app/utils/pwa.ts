@@ -1,11 +1,7 @@
 // PWA utilities for Money Trackr
+import type { BeforeInstallPromptEvent } from '../types/pwa';
 
 let deferredPrompt: BeforeInstallPromptEvent | null = null;
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
 
 // Register service worker
 export async function registerServiceWorker() {

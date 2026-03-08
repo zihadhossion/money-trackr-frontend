@@ -2,15 +2,7 @@ import { useEffect, useState } from 'react';
 import { FiPlus, FiTrash2, FiCheck } from 'react-icons/fi';
 import api from '../services/api';
 import { Modal } from '../components/Modal';
-
-interface Category {
-  _id: string;
-  name: string;
-  type: string;
-  icon: string;
-  color: string;
-  isDefault: boolean;
-}
+import type { Category } from '../types/category';
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);

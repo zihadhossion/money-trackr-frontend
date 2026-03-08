@@ -1,10 +1,6 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import type { CategoryData } from '../types/dashboard.d';
-
-interface ExpenseChartProps {
-  data: CategoryData[];
-  currency?: string;
-}
+import type { ExpenseChartProps } from '../types/components';
 
 const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316', '#eab308', '#22c55e', '#06b6d4'];
 

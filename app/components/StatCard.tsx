@@ -1,16 +1,5 @@
 import type { ReactNode } from 'react';
-
-interface StatCardProps {
-  title: string;
-  value: string | number;
-  icon: ReactNode;
-  trend?: {
-    value: number;
-    isPositive: boolean;
-    invertColor?: boolean; // If true, negative is emerald (good) and positive is rose (bad)
-  };
-  color?: 'primary' | 'success' | 'danger' | 'warning';
-}
+import type { StatCardProps } from '../types/components';
 
 const colorConfig = {
   primary: {

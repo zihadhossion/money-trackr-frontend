@@ -2,11 +2,7 @@ import { useEffect, useState } from 'react';
 import { FiSave, FiMoon, FiSun, FiSettings, FiBriefcase, FiZap } from 'react-icons/fi';
 import api from '../services/api';
 import { useTheme } from '../contexts/ThemeContext';
-
-interface Settings {
-  currency: string;
-  monthlyBudget: number;
-}
+import type { Settings } from '../types/settings';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();

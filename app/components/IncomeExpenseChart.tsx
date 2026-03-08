@@ -1,10 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import type { TrendData } from '../types/dashboard.d';
-
-interface IncomeExpenseChartProps {
-  data: TrendData[];
-  currency?: string;
-}
+import type { IncomeExpenseChartProps } from '../types/components';
 
 export default function IncomeExpenseChart({ data, currency = '৳' }: IncomeExpenseChartProps) {
   if (data.length === 0) {

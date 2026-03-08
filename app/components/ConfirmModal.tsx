@@ -1,16 +1,6 @@
 import { FiAlertTriangle } from 'react-icons/fi';
 import { Modal } from './Modal';
-
-interface ConfirmModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => void | Promise<void>;
-  title: string;
-  message: string;
-  confirmLabel?: string;
-  cancelLabel?: string;
-  variant?: 'danger' | 'warning' | 'info';
-}
+import type { ConfirmModalProps } from '../types/components';
 
 export function ConfirmModal({
   isOpen,

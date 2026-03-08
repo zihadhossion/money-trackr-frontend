@@ -1,15 +1,7 @@
 import { createPortal } from 'react-dom';
 import type { ReactNode } from 'react';
 import { FiX } from 'react-icons/fi';
-
-interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  children: ReactNode;
-  title?: string;
-  subtitle?: string;
-  maxWidth?: string;
-}
+import type { ModalProps } from '../types/components';
 
 export function Modal({ 
   isOpen, 

@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense, lazy, useCallback } from 'react';
 import { FiDollarSign, FiTrendingUp, FiTrendingDown, FiPieChart, FiCalendar, FiChevronDown, FiHome, FiRepeat } from 'react-icons/fi';
 import StatCard from '../components/StatCard';
-import ExpenseChart from '../components/ExpenseChart';
-import IncomeExpenseChart from '../components/IncomeExpenseChart';
+
+const ExpenseChart = lazy(() => import('../components/ExpenseChart'));
+const IncomeExpenseChart = lazy(() => import('../components/IncomeExpenseChart'));
 import api from '../services/api';
 import { lendingService } from '../services/lendingService';
 import type { Overview, CategoryData, TrendData } from '../types/dashboard.d';
@@ -21,7 +22,7 @@ export default function Dashboard() {
     fetchDashboardData();
   }, []);
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     setLoading(true);
     try {
       const [overviewRes, expensesRes, trendsRes, lendingRes] = await Promise.all([
@@ -40,7 +41,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentYear, currentMonth]);
 
   const formatCurrency = (amount: number) => {
     return `৳${amount.toLocaleString('en-BD')}`;
@@ -162,13 +163,17 @@ export default function Dashboard() {
           className="animate-fade-in opacity-0 shadow-premium bg-[var(--bg-primary)] rounded-[var(--radius-primary)] overflow-hidden"
           style={{ animationDelay: '200ms', animationFillMode: 'forwards' }}
         >
-          <ExpenseChart data={expensesByCategory} currency="৳" />
+          <Suspense fallback={<div className="h-[400px] w-full bg-[var(--bg-tertiary)] animate-pulse flex items-center justify-center text-[var(--text-muted)] font-bold text-sm">Loading Chart Data...</div>}>
+            <ExpenseChart data={expensesByCategory} currency="৳" />
+          </Suspense>
         </div>
         <div 
           className="animate-fade-in opacity-0 shadow-premium bg-[var(--bg-primary)] rounded-[var(--radius-primary)] overflow-hidden"
           style={{ animationDelay: '400ms', animationFillMode: 'forwards' }}
         >
-          <IncomeExpenseChart data={trends} currency="৳" />
+          <Suspense fallback={<div className="h-[400px] w-full bg-[var(--bg-tertiary)] animate-pulse flex items-center justify-center text-[var(--text-muted)] font-bold text-sm">Loading Chart Data...</div>}>
+            <IncomeExpenseChart data={trends} currency="৳" />
+          </Suspense>
         </div>
       </div>
     </div>
