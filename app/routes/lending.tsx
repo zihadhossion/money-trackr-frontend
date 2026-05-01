@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { FiPlus, FiEdit2, FiTrash2, FiRepeat, FiUser, FiCalendar, FiClock, FiCheckCircle, FiAlertCircle, FiTrendingUp, FiTrendingDown } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { Modal } from '../components/Modal';
@@ -25,16 +25,25 @@ export default function LendingPage() {
   const [lendingForRepayment, setLendingForRepayment] = useState<Lending | null>(null);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+  const [filterType, setFilterType] = useState<'all' | 'monthly'>('all');
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
 
   useEffect(() => {
     fetchData();
-  }, [selectedMonth, selectedYear]);
+    setCurrentPage(1);
+  }, [selectedMonth, selectedYear, filterType]);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
-      const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
+      let startDate: string | undefined;
+      let endDate: string | undefined;
+
+      if (filterType === 'monthly') {
+        startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
+        endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
+      }
       
       const [lendingsData, summaryData] = await Promise.all([
         lendingService.getAll(startDate, endDate),
@@ -136,6 +145,13 @@ export default function LendingPage() {
     }
   };
 
+  const paginatedLendings = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return lendings.slice(start, start + itemsPerPage);
+  }, [lendings, currentPage]);
+
+  const totalPages = Math.ceil(lendings.length / itemsPerPage);
+
   if (loading && lendings.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -156,35 +172,54 @@ export default function LendingPage() {
       <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black text-[var(--text-primary)]">Lending & Borrowing</h1>
-          <p className="text-[var(--text-muted)] mt-1 font-medium italic">Viewing records for {months[selectedMonth - 1]} {selectedYear}</p>
+          <p className="text-[var(--text-muted)] mt-1 font-medium italic">
+            {filterType === 'all' ? 'Viewing all records' : `Viewing records for ${months[selectedMonth - 1]} ${selectedYear}`}
+          </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
-            <div className="relative group flex-1 sm:flex-initial">
-              <select
-                value={selectedMonth}
-                onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                className="w-full pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-              >
-                {months.map((month, index) => (
-                  <option key={month} value={index + 1}>{month}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="relative group flex-1 sm:flex-initial">
-              <select
-                value={selectedYear}
-                onChange={(e) => setSelectedYear(Number(e.target.value))}
-                className="w-full pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
-              >
-                {years.map((year) => (
-                  <option key={year} value={year}>{year}</option>
-                ))}
-              </select>
-            </div>
+          <div className="flex p-1 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)]">
+            <button
+              onClick={() => setFilterType('all')}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${filterType === 'all' ? 'bg-[var(--bg-primary)] text-indigo-500 shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            >
+              All
+            </button>
+            <button
+              onClick={() => setFilterType('monthly')}
+              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${filterType === 'monthly' ? 'bg-[var(--bg-primary)] text-indigo-500 shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            >
+              Monthly
+            </button>
           </div>
+
+          {filterType === 'monthly' && (
+            <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
+              <div className="relative group flex-1 sm:flex-initial">
+                <select
+                  value={selectedMonth}
+                  onChange={(e) => setSelectedMonth(Number(e.target.value))}
+                  className="w-full pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
+                >
+                  {months.map((month, index) => (
+                    <option key={month} value={index + 1}>{month}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="relative group flex-1 sm:flex-initial">
+                <select
+                  value={selectedYear}
+                  onChange={(e) => setSelectedYear(Number(e.target.value))}
+                  className="w-full pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
+                >
+                  {years.map((year) => (
+                    <option key={year} value={year}>{year}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
 
           <button
             onClick={openAddModal}
@@ -241,73 +276,110 @@ export default function LendingPage() {
               <p className="text-[var(--text-muted)] text-sm">Start by adding your first lending or borrowing record.</p>
             </div>
           ) : (
-            <div className="divide-y divide-[var(--border-color)]">
-              {lendings.map((lending, idx) => (
-                <div 
-                  key={lending._id} 
-                  className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:bg-[var(--bg-secondary)]/30 transition-colors group animate-fade-in"
-                  style={{ animationDelay: `${idx * 50}ms`, opacity: 0, animationFillMode: 'forwards' }}
-                >
-                  <div className="flex items-center gap-3 sm:gap-4 flex-1">
-                    <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 ${lending.type === LendingType.LENT ? 'bg-green-100 text-green-600 dark:bg-green-900/20' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/20'}`}>
-                      {lending.type === LendingType.LENT ? <FiTrendingUp className="w-5 h-5 sm:w-6 sm:h-6" /> : <FiTrendingDown className="w-5 h-5 sm:w-6 sm:h-6" />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2 mb-0.5">
-                         <p className="font-bold text-[var(--text-primary)] text-sm sm:text-base truncate">{lending.personName}</p>
-                        {getStatusBadge(lending.status)}
+            <>
+              <div className="divide-y divide-[var(--border-color)]">
+                {paginatedLendings.map((lending: Lending, idx: number) => (
+                  <div 
+                    key={lending._id} 
+                    className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:bg-[var(--bg-secondary)]/30 transition-colors group animate-fade-in"
+                    style={{ animationDelay: `${idx * 50}ms`, opacity: 0, animationFillMode: 'forwards' }}
+                  >
+                    <div className="flex items-center gap-3 sm:gap-4 flex-1">
+                      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 ${lending.type === LendingType.LENT ? 'bg-green-100 text-green-600 dark:bg-green-900/20' : 'bg-rose-100 text-rose-600 dark:bg-rose-900/20'}`}>
+                        {lending.type === LendingType.LENT ? <FiTrendingUp className="w-5 h-5 sm:w-6 sm:h-6" /> : <FiTrendingDown className="w-5 h-5 sm:w-6 sm:h-6" />}
                       </div>
-                      <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-[10px] text-[var(--text-muted)] font-medium">
-                        <span className="flex items-center gap-1"><FiCalendar className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> {format(new Date(lending.date), 'MMM dd, yyyy')}</span>
-                        {lending.notes && (
-                          <>
-                             <span className="w-1 h-1 rounded-full bg-[var(--border-color)]" />
-                             <span className="truncate max-w-[100px] sm:max-w-[150px]">{lending.notes}</span>
-                          </>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 mb-0.5">
+                           <p className="font-bold text-[var(--text-primary)] text-sm sm:text-base truncate">{lending.personName}</p>
+                          {getStatusBadge(lending.status)}
+                        </div>
+                        <div className="flex items-center gap-1.5 sm:gap-2 text-[9px] sm:text-[10px] text-[var(--text-muted)] font-medium">
+                          <span className="flex items-center gap-1"><FiCalendar className="w-2.5 h-2.5 sm:w-3 sm:h-3" /> {format(new Date(lending.date), 'MMM dd, yyyy')}</span>
+                          {lending.notes && (
+                            <>
+                               <span className="w-1 h-1 rounded-full bg-[var(--border-color)]" />
+                               <span className="truncate max-w-[100px] sm:max-w-[150px]">{lending.notes}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-13 sm:pl-0">
+                      <div className="text-left sm:text-right">
+                         <p className={`font-black text-base sm:text-lg ${lending.type === LendingType.LENT ? 'text-green-500' : 'text-rose-500'}`}>
+                          ৳{lending.amount.toLocaleString()}
+                        </p>
+                        {lending.remainingAmount !== lending.amount && (
+                           <p className="text-[9px] sm:text-[10px] text-[var(--text-muted)] font-bold italic">
+                            Rem: ৳{lending.remainingAmount.toLocaleString()}
+                          </p>
                         )}
                       </div>
+                      
+                      <div className="flex items-center gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                        {lending.status !== LendingStatus.PAID && (
+                          <button
+                            onClick={() => handleRepayClick(lending)}
+                            className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-green-50 text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-sm border border-green-100"
+                            title="Record Repayment"
+                          >
+                             <FiCheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                          </button>
+                        )}
+                        <button
+                          onClick={() => handleEdit(lending)}
+                          className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all shadow-sm border border-indigo-100"
+                        >
+                           <FiEdit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteClick(lending._id)}
+                          className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-sm border border-rose-100"
+                        >
+                           <FiTrash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                        </button>
+                      </div>
                     </div>
                   </div>
+                ))}
+              </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-13 sm:pl-0">
-                    <div className="text-left sm:text-right">
-                       <p className={`font-black text-base sm:text-lg ${lending.type === LendingType.LENT ? 'text-green-500' : 'text-rose-500'}`}>
-                        ৳{lending.amount.toLocaleString()}
-                      </p>
-                      {lending.remainingAmount !== lending.amount && (
-                         <p className="text-[9px] sm:text-[10px] text-[var(--text-muted)] font-bold italic">
-                          Rem: ৳{lending.remainingAmount.toLocaleString()}
-                        </p>
-                      )}
-                    </div>
-                    
-                    <div className="flex items-center gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                      {lending.status !== LendingStatus.PAID && (
+              {totalPages > 1 && (
+                <div className="p-4 border-t border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-secondary)]/30">
+                  <p className="text-xs font-bold text-[var(--text-muted)]">
+                    Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, lendings.length)} of {lendings.length}
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                      disabled={currentPage === 1}
+                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-bold border border-[var(--border-color)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-tertiary)] transition-all"
+                    >
+                      Prev
+                    </button>
+                    <div className="flex items-center gap-1">
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
                         <button
-                          onClick={() => handleRepayClick(lending)}
-                          className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-green-50 text-green-500 hover:bg-green-500 hover:text-white transition-all shadow-sm border border-green-100"
-                          title="Record Repayment"
+                          key={page}
+                          onClick={() => setCurrentPage(page)}
+                          className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${currentPage === page ? 'bg-indigo-500 text-white shadow-md' : 'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-color)] hover:bg-[var(--bg-tertiary)]'}`}
                         >
-                           <FiCheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                          {page}
                         </button>
-                      )}
-                      <button
-                        onClick={() => handleEdit(lending)}
-                        className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-indigo-50 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all shadow-sm border border-indigo-100"
-                      >
-                         <FiEdit2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      </button>
-                      <button
-                        onClick={() => handleDeleteClick(lending._id)}
-                        className="p-2 sm:p-2.5 rounded-lg sm:rounded-xl bg-rose-50 text-rose-500 hover:bg-rose-500 hover:text-white transition-all shadow-sm border border-rose-100"
-                      >
-                         <FiTrash2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-                      </button>
+                      ))}
                     </div>
+                    <button
+                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                      disabled={currentPage === totalPages}
+                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-bold border border-[var(--border-color)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-tertiary)] transition-all"
+                    >
+                      Next
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </div>
       </div>
