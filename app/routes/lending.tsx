@@ -8,6 +8,8 @@ import type { Lending, CreateLendingDto } from '../types/lending.d';
 
 export default function LendingPage() {
   const [lendings, setLendings] = useState<Lending[]>([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [summary, setSummary] = useState({ totalLent: 0, totalBorrowed: 0 });
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -30,9 +32,12 @@ export default function LendingPage() {
   const itemsPerPage = 10;
 
   useEffect(() => {
-    fetchData();
     setCurrentPage(1);
   }, [selectedMonth, selectedYear, filterType]);
+
+  useEffect(() => {
+    fetchData();
+  }, [selectedMonth, selectedYear, filterType, currentPage]);
 
   const fetchData = async () => {
     try {
@@ -45,11 +50,13 @@ export default function LendingPage() {
         endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
       }
       
-      const [lendingsData, summaryData] = await Promise.all([
-        lendingService.getAll(startDate, endDate),
+      const [response, summaryData] = await Promise.all([
+        lendingService.getAll(startDate, endDate, currentPage, itemsPerPage),
         lendingService.getSummary(),
       ]);
-      setLendings(lendingsData);
+      setLendings(response.lendings);
+      setTotalPages(response.totalPages);
+      setTotalCount(response.total);
       setSummary(summaryData);
     } catch (error) {
       console.error('Error fetching lending data:', error);
@@ -145,12 +152,7 @@ export default function LendingPage() {
     }
   };
 
-  const paginatedLendings = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return lendings.slice(start, start + itemsPerPage);
-  }, [lendings, currentPage]);
-
-  const totalPages = Math.ceil(lendings.length / itemsPerPage);
+  // No longer need client-side slicing
 
   if (loading && lendings.length === 0) {
     return (
@@ -278,7 +280,7 @@ export default function LendingPage() {
           ) : (
             <>
               <div className="divide-y divide-[var(--border-color)]">
-                {paginatedLendings.map((lending: Lending, idx: number) => (
+                {lendings.map((lending: Lending, idx: number) => (
                   <div 
                     key={lending._id} 
                     className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:bg-[var(--bg-secondary)]/30 transition-colors group animate-fade-in"
@@ -348,7 +350,7 @@ export default function LendingPage() {
               {totalPages > 1 && (
                 <div className="p-4 border-t border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-secondary)]/30">
                   <p className="text-xs font-bold text-[var(--text-muted)]">
-                    Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, lendings.length)} of {lendings.length}
+                    Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}
                   </p>
                   <div className="flex items-center gap-2">
                     <button

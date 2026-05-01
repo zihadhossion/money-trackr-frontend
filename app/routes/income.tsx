@@ -10,6 +10,8 @@ import type { Category } from '../types/category.d';
 
 export default function IncomePage() {
   const [incomes, setIncomes] = useState<Income[]>([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -30,18 +32,21 @@ export default function IncomePage() {
   });
 
   useEffect(() => {
-    fetchData();
     setCurrentPage(1);
   }, [selectedMonth, selectedYear, filterType]);
+
+  useEffect(() => {
+    fetchData();
+  }, [selectedMonth, selectedYear, filterType, currentPage]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      let url = '/income';
+      let url = `/income?page=${currentPage}&limit=${itemsPerPage}`;
       if (filterType === 'monthly') {
         const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
         const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
-        url += `?startDate=${startDate}&endDate=${endDate}`;
+        url += `&startDate=${startDate}&endDate=${endDate}`;
       }
       
       const [incomesRes, categoriesRes] = await Promise.all([
@@ -49,13 +54,15 @@ export default function IncomePage() {
         api.get('/categories?type=income'),
       ]);
       setIncomes(incomesRes.data.incomes);
+      setTotalPages(incomesRes.data.totalPages);
+      setTotalCount(incomesRes.data.total);
       setCategories(categoriesRes.data.categories);
     } catch (error) {
       console.error('Failed to fetch data:', error);
     } finally {
       setLoading(false);
     }
-  }, [selectedMonth, selectedYear, filterType]);
+  }, [selectedMonth, selectedYear, filterType, currentPage]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -133,12 +140,7 @@ export default function IncomePage() {
     return incomes.reduce((sum, income) => sum + income.amount, 0);
   }, [incomes]);
 
-  const paginatedIncomes = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return incomes.slice(start, start + itemsPerPage);
-  }, [incomes, currentPage]);
-
-  const totalPages = Math.ceil(incomes.length / itemsPerPage);
+  // No longer need client-side slicing
 
   if (loading && incomes.length === 0) {
     return (
@@ -241,7 +243,7 @@ export default function IncomePage() {
         ) : (
           <>
             <div className="divide-y divide-[var(--border-color)]">
-              {paginatedIncomes.map((income, idx) => {
+              {incomes.map((income, idx) => {
                 const category = getCategoryInfo(income.category);
                 return (
                   <TransactionItem
@@ -264,7 +266,7 @@ export default function IncomePage() {
             {totalPages > 1 && (
               <div className="p-4 border-t border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-secondary)]/30">
                 <p className="text-xs font-bold text-[var(--text-muted)]">
-                  Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, incomes.length)} of {incomes.length}
+                  Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}
                 </p>
                 <div className="flex items-center gap-2">
                   <button

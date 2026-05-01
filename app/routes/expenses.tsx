@@ -10,6 +10,8 @@ import type { Category } from '../types/category.d';
 
 export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [totalPages, setTotalPages] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -31,22 +33,25 @@ export default function ExpensesPage() {
   });
 
   useEffect(() => {
-    fetchData();
     setCurrentPage(1);
   }, [filterCategory, selectedMonth, selectedYear, filterType]);
+
+  useEffect(() => {
+    fetchData();
+  }, [filterCategory, selectedMonth, selectedYear, filterType, currentPage]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      let url = '/expenses';
+      let url = `/expenses?page=${currentPage}&limit=${itemsPerPage}`;
       const categoryParam = filterCategory ? `category=${filterCategory}` : '';
       
       if (filterType === 'monthly') {
         const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
         const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
-        url += `?startDate=${startDate}&endDate=${endDate}${categoryParam ? `&${categoryParam}` : ''}`;
+        url += `&startDate=${startDate}&endDate=${endDate}${categoryParam ? `&${categoryParam}` : ''}`;
       } else if (categoryParam) {
-        url += `?${categoryParam}`;
+        url += `&${categoryParam}`;
       }
       
       const [expensesRes, categoriesRes] = await Promise.all([
@@ -54,13 +59,15 @@ export default function ExpensesPage() {
         api.get('/categories?type=expense'),
       ]);
       setExpenses(expensesRes.data.expenses);
+      setTotalPages(expensesRes.data.totalPages);
+      setTotalCount(expensesRes.data.total);
       setCategories(categoriesRes.data.categories);
     } catch (error) {
       console.error('Failed to fetch data:', error);
     } finally {
       setLoading(false);
     }
-  }, [filterCategory, selectedMonth, selectedYear, filterType]);
+  }, [filterCategory, selectedMonth, selectedYear, filterType, currentPage]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,12 +145,7 @@ export default function ExpensesPage() {
     return expenses.reduce((sum, expense) => sum + expense.amount, 0);
   }, [expenses]);
 
-  const paginatedExpenses = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return expenses.slice(start, start + itemsPerPage);
-  }, [expenses, currentPage]);
-
-  const totalPages = Math.ceil(expenses.length / itemsPerPage);
+  // No longer need client-side slicing
 
   if (loading && expenses.length === 0) {
     return (
@@ -260,7 +262,7 @@ export default function ExpensesPage() {
         ) : (
           <>
             <div className="divide-y divide-[var(--border-color)]">
-              {paginatedExpenses.map((expense, idx) => {
+              {expenses.map((expense, idx) => {
                 const category = getCategoryInfo(expense.category);
                 return (
                   <TransactionItem
@@ -284,7 +286,7 @@ export default function ExpensesPage() {
             {totalPages > 1 && (
               <div className="p-4 border-t border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-secondary)]/30">
                 <p className="text-xs font-bold text-[var(--text-muted)]">
-                  Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, expenses.length)} of {expenses.length}
+                  Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
