@@ -5,15 +5,12 @@ export { LendingType } from '../enums/lending-type.enum';
 export { LendingStatus } from '../enums/lending-status.enum';
 
 export const lendingService = {
-  getAll: async (startDate?: string, endDate?: string) => {
-    let url = '/lending';
-    if (startDate || endDate) {
-      const params = new URLSearchParams();
-      if (startDate) params.append('startDate', startDate);
-      if (endDate) params.append('endDate', endDate);
-      url += `?${params.toString()}`;
-    }
-    const response = await api.get<Lending[]>(url);
+  getAll: async (startDate?: string, endDate?: string, page = 1, limit = 10) => {
+    let url = `/lending?page=${page}&limit=${limit}`;
+    if (startDate) url += `&startDate=${startDate}`;
+    if (endDate) url += `&endDate=${endDate}`;
+    
+    const response = await api.get<{ lendings: Lending[]; total: number; page: number; totalPages: number }>(url);
     return response.data;
   },
 
