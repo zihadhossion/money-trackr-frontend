@@ -6,9 +6,12 @@ const ExpenseChart = lazy(() => import('../components/ExpenseChart'));
 const IncomeExpenseChart = lazy(() => import('../components/IncomeExpenseChart'));
 import api from '../services/api';
 import { lendingService } from '../services/lendingService';
+import { useSettings } from '../contexts/SettingsContext';
+import { formatCurrency, getCurrencySymbol } from '../utils/currency';
 import type { Overview, CategoryData, TrendData } from '../types/dashboard.d';
 
 export default function Dashboard() {
+  const { settings } = useSettings();
   const [overview, setOverview] = useState<Overview | null>(null);
   const [expensesByCategory, setExpensesByCategory] = useState<CategoryData[]>([]);
   const [trends, setTrends] = useState<TrendData[]>([]);
@@ -43,8 +46,8 @@ export default function Dashboard() {
     }
   }, [currentYear, currentMonth]);
 
-  const formatCurrency = (amount: number) => {
-    return `৳${amount.toLocaleString('en-BD')}`;
+  const formatCurrencyLocal = (amount: number) => {
+    return formatCurrency(amount, settings.currency);
   };
 
   if (loading) {
@@ -89,21 +92,21 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-4 sm:gap-6 w-full">
         <StatCard
           title="Total Income"
-          value={formatCurrency(overview?.totalIncome || 0)}
+          value={formatCurrencyLocal(overview?.totalIncome || 0)}
           icon={<FiTrendingUp className="w-6 h-6" />}
           color="success"
           trend={{ value: 12, isPositive: true }}
         />
         <StatCard
           title="Total Expenses"
-          value={formatCurrency(overview?.totalExpenses || 0)}
+          value={formatCurrencyLocal(overview?.totalExpenses || 0)}
           icon={<FiTrendingDown className="w-6 h-6" />}
           color="danger"
           trend={{ value: 5, isPositive: false, invertColor: true }}
         />
         <StatCard
           title="Current Balance"
-          value={formatCurrency(overview?.balance || 0)}
+          value={formatCurrencyLocal(overview?.balance || 0)}
           icon={<FiDollarSign className="w-6 h-6" />}
           color="primary"
         />
@@ -123,7 +126,7 @@ export default function Dashboard() {
           </div>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Total Lent</p>
-            <p className="text-lg sm:text-xl font-black text-[var(--text-primary)]">{formatCurrency(lendingSummary.totalLent)}</p>
+            <p className="text-lg sm:text-xl font-black text-[var(--text-primary)]">{formatCurrencyLocal(lendingSummary.totalLent)}</p>
           </div>
         </div>
         <div className="bg-[var(--bg-primary)] p-4 sm:p-5 rounded-3xl border border-[var(--border-color)] flex items-center gap-4 group hover:shadow-md transition-all">
@@ -132,7 +135,7 @@ export default function Dashboard() {
           </div>
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)]">Total Borrowed</p>
-            <p className="text-lg sm:text-xl font-black text-[var(--text-primary)]">{formatCurrency(lendingSummary.totalBorrowed)}</p>
+            <p className="text-lg sm:text-xl font-black text-[var(--text-primary)]">{formatCurrencyLocal(lendingSummary.totalBorrowed)}</p>
           </div>
         </div>
       </div>
@@ -151,8 +154,8 @@ export default function Dashboard() {
           </div>
           <p className="font-bold text-xs sm:text-sm text-[var(--text-primary)]">
             {overview.budgetUsed >= 100
-              ? `Budget Overrun: You've exceeded your monthly limit of ${formatCurrency(overview.budgetLimit)}.`
-              : `Budget Warning: You've utilized ${overview.budgetUsed.toFixed(1)}% of your ${formatCurrency(overview.budgetLimit)} limit.`}
+              ? `Budget Overrun: You've exceeded your monthly limit of ${formatCurrencyLocal(overview.budgetLimit)}.`
+              : `Budget Warning: You've utilized ${overview.budgetUsed.toFixed(1)}% of your ${formatCurrencyLocal(overview.budgetLimit)} limit.`}
           </p>
         </div>
       )}
@@ -164,7 +167,7 @@ export default function Dashboard() {
           style={{ animationDelay: '200ms', animationFillMode: 'forwards' }}
         >
           <Suspense fallback={<div className="h-[400px] w-full bg-[var(--bg-tertiary)] animate-pulse flex items-center justify-center text-[var(--text-muted)] font-bold text-sm">Loading Chart Data...</div>}>
-            <ExpenseChart data={expensesByCategory} currency="৳" />
+            <ExpenseChart data={expensesByCategory} currency={getCurrencySymbol(settings.currency)} />
           </Suspense>
         </div>
         <div 
@@ -172,7 +175,7 @@ export default function Dashboard() {
           style={{ animationDelay: '400ms', animationFillMode: 'forwards' }}
         >
           <Suspense fallback={<div className="h-[400px] w-full bg-[var(--bg-tertiary)] animate-pulse flex items-center justify-center text-[var(--text-muted)] font-bold text-sm">Loading Chart Data...</div>}>
-            <IncomeExpenseChart data={trends} currency="৳" />
+            <IncomeExpenseChart data={trends} currency={getCurrencySymbol(settings.currency)} />
           </Suspense>
         </div>
       </div>

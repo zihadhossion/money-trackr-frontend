@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback, useMemo } from 'react';
 import { FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
 import api from '../services/api';
 import { format } from 'date-fns';
+import { useSettings } from '../contexts/SettingsContext';
+import { getCurrencySymbol } from '../utils/currency';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
 import TransactionItem from '../components/TransactionItem';
@@ -9,6 +11,8 @@ import type { Income } from '../types/income.d';
 import type { Category } from '../types/category.d';
 
 export default function IncomePage() {
+  const { settings } = useSettings();
+  const currencySymbol = getCurrencySymbol(settings.currency);
   const [incomes, setIncomes] = useState<Income[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -166,7 +170,7 @@ export default function IncomePage() {
         <div className="space-y-1">
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Income</h1>
           <p className="text-[var(--text-secondary)] font-medium flex items-center gap-2">
-            Monthly revenue: <span className="text-emerald-500 font-extrabold text-lg">৳{totalIncome.toLocaleString()}</span>
+            Monthly revenue: <span className="text-emerald-500 font-extrabold text-lg">{currencySymbol}{totalIncome.toLocaleString()}</span>
           </p>
         </div>
         
@@ -318,7 +322,7 @@ export default function IncomePage() {
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="space-y-4">
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-emerald-500 text-xl">৳</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 font-black text-emerald-500 text-xl">{currencySymbol}</span>
               <input
                 type="number"
                 value={formData.amount}

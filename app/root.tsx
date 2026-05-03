@@ -11,6 +11,7 @@ import type { Route } from "./+types/root";
 import "./app.css";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider } from "./contexts/AuthContext";
+import { SettingsProvider } from "./contexts/SettingsContext";
 import { initializePWA } from "./utils/pwa";
 
 export const links: Route.LinksFunction = () => [
@@ -68,7 +69,9 @@ export default function App() {
     <GoogleOAuthProvider clientId={clientId}>
       <ThemeProvider>
         <AuthProvider>
-          <Outlet />
+          <SettingsProvider>
+            <Outlet />
+          </SettingsProvider>
         </AuthProvider>
       </ThemeProvider>
     </GoogleOAuthProvider>

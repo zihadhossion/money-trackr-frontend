@@ -1,12 +1,16 @@
 import { useEffect, useState, useMemo } from 'react';
 import { FiPlus, FiEdit2, FiTrash2, FiRepeat, FiUser, FiCalendar, FiClock, FiCheckCircle, FiAlertCircle, FiTrendingUp, FiTrendingDown } from 'react-icons/fi';
 import { format } from 'date-fns';
+import { useSettings } from '../contexts/SettingsContext';
+import { getCurrencySymbol } from '../utils/currency';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
 import { lendingService, LendingType, LendingStatus } from '../services/lendingService';
 import type { Lending, CreateLendingDto } from '../types/lending.d';
 
 export default function LendingPage() {
+  const { settings } = useSettings();
+  const currencySymbol = getCurrencySymbol(settings.currency);
   const [lendings, setLendings] = useState<Lending[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
@@ -239,7 +243,7 @@ export default function LendingPage() {
             <FiTrendingUp className="w-24 h-24 text-green-500" />
           </div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">Total Lent</p>
-          <p className="text-3xl font-black text-green-500">BDT {summary.totalLent.toLocaleString()}</p>
+          <p className="text-3xl font-black text-green-500">{settings.currency} {summary.totalLent.toLocaleString()}</p>
           <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-green-500/80">
             <FiUser className="w-3 h-3" />
             <span>Money you will receive</span>
@@ -251,7 +255,7 @@ export default function LendingPage() {
             <FiTrendingDown className="w-24 h-24 text-rose-500" />
           </div>
           <p className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] mb-1">Total Borrowed</p>
-          <p className="text-3xl font-black text-rose-500">BDT {summary.totalBorrowed.toLocaleString()}</p>
+          <p className="text-3xl font-black text-rose-500">{settings.currency} {summary.totalBorrowed.toLocaleString()}</p>
           <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-rose-500/80">
             <FiUser className="w-3 h-3" />
             <span>Money you need to repay</span>
@@ -310,11 +314,11 @@ export default function LendingPage() {
                     <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-13 sm:pl-0">
                       <div className="text-left sm:text-right">
                          <p className={`font-black text-base sm:text-lg ${lending.type === LendingType.LENT ? 'text-green-500' : 'text-rose-500'}`}>
-                          ৳{lending.amount.toLocaleString()}
+                          {currencySymbol}{lending.amount.toLocaleString()}
                         </p>
                         {lending.remainingAmount !== lending.amount && (
                            <p className="text-[9px] sm:text-[10px] text-[var(--text-muted)] font-bold italic">
-                            Rem: ৳{lending.remainingAmount.toLocaleString()}
+                            Rem: {currencySymbol}{lending.remainingAmount.toLocaleString()}
                           </p>
                         )}
                       </div>
@@ -433,7 +437,7 @@ export default function LendingPage() {
             <div className="space-y-2">
               <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">Amount</label>
               <div className="relative">
-                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] font-bold text-sm">BDT</span>
+                <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] font-bold text-sm">{settings.currency}</span>
                 <input
                   type="number"
                   required
@@ -534,13 +538,13 @@ export default function LendingPage() {
         isOpen={isRepaymentModalOpen}
         onClose={() => setIsRepaymentModalOpen(false)}
         title="Record Repayment"
-        subtitle={`Remaining: BDT ${lendingForRepayment?.remainingAmount.toLocaleString()}`}
+        subtitle={`Remaining: ${settings.currency} ${lendingForRepayment?.remainingAmount.toLocaleString()}`}
       >
         <form onSubmit={handleRepaySubmit} className="space-y-6">
           <div className="space-y-2">
             <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">Repayment Amount</label>
             <div className="relative">
-              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] font-bold text-sm">BDT</span>
+              <span className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] font-bold text-sm">{settings.currency}</span>
               <input
                 type="number"
                 required

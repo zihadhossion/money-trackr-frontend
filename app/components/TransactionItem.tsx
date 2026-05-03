@@ -1,6 +1,8 @@
 import React from 'react';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { format } from 'date-fns';
+import { useSettings } from '../contexts/SettingsContext';
+import { getCurrencySymbol } from '../utils/currency';
 import type { Category } from '../types/category.d';
 
 interface TransactionItemProps {
@@ -30,6 +32,9 @@ const TransactionItem = React.memo(({
   onDelete,
   index
 }: TransactionItemProps) => {
+  const { settings } = useSettings();
+  const currencySymbol = getCurrencySymbol(settings.currency);
+
   return (
     <div 
       className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:bg-surface-50 dark:hover:bg-surface-900/40 transition-all group animate-fade-in"
@@ -63,7 +68,7 @@ const TransactionItem = React.memo(({
       <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-13 sm:pl-0">
         <div className="text-left sm:text-right">
           <p className={`font-black text-base sm:text-lg tracking-tight ${type === 'expense' ? 'text-rose-500' : 'text-emerald-500'}`}>
-            {type === 'expense' ? '-' : '+'}৳{amount.toLocaleString()}
+            {type === 'expense' ? '-' : '+'}{currencySymbol}{amount.toLocaleString()}
           </p>
         </div>
         
