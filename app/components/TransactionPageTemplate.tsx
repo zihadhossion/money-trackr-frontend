@@ -1,12 +1,13 @@
-import { ReactNode } from 'react';
+import { ReactNode, lazy, Suspense, memo } from 'react';
 import { FiPlus } from 'react-icons/fi';
 import { Modal } from './Modal';
-import { ConfirmModal } from './ConfirmModal';
+const ConfirmModal = lazy(() => import('./ConfirmModal').then(m => ({ default: m.ConfirmModal })));
 import { Pagination } from './Pagination';
 import { DateFilter } from './DateFilter';
-import { TransactionForm, TransactionType } from './TransactionForm';
+const TransactionForm = lazy(() => import('./TransactionForm').then(m => ({ default: m.TransactionForm })));
 import { useSettings } from '../contexts/SettingsContext';
 import { getCurrencySymbol } from '../utils/currency';
+import type { TransactionType } from './TransactionForm';
 
 interface TransactionPageTemplateProps<T> {
   type: TransactionType;
@@ -67,7 +68,7 @@ interface TransactionPageTemplateProps<T> {
   extraModals?: ReactNode;
 }
 
-export function TransactionPageTemplate<T>({
+function TransactionPageTemplateRaw<T>({
   type,
   title,
   subtitle,
@@ -209,15 +210,17 @@ export function TransactionPageTemplate<T>({
       </div>
 
       {/* Common Modals */}
-      <ConfirmModal
-        isOpen={showDeleteModal}
-        onClose={() => setShowDeleteModal(false)}
-        onConfirm={onDeleteConfirm}
-        title={deleteTitle}
-        message={deleteMessage}
-        variant={type === 'lending' ? 'danger' : undefined}
-        confirmLabel={type === 'lending' ? 'Delete Record' : undefined}
-      />
+      <Suspense fallback={null}>
+        <ConfirmModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          onConfirm={onDeleteConfirm}
+          title={deleteTitle}
+          message={deleteMessage}
+          variant={type === 'lending' ? 'danger' : undefined}
+          confirmLabel={type === 'lending' ? 'Delete Record' : undefined}
+        />
+      </Suspense>
 
       <Modal 
         isOpen={showModal} 
@@ -225,18 +228,22 @@ export function TransactionPageTemplate<T>({
         title={editingItem ? editModalTitle : addModalTitle}
         subtitle={modalSubtitle}
       >
-        <TransactionForm
-          type={type}
-          initialData={editingItem}
-          categories={categories}
-          currencySymbol={currencySymbol}
-          onSubmit={onFormSubmit}
-          onCancel={() => setShowModal(false)}
-          isEditing={!!editingItem}
-        />
+        <Suspense fallback={<div className="h-[300px] flex items-center justify-center"><div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" /></div>}>
+          <TransactionForm
+            type={type}
+            initialData={editingItem}
+            categories={categories}
+            currencySymbol={currencySymbol}
+            onSubmit={onFormSubmit}
+            onCancel={() => setShowModal(false)}
+            isEditing={!!editingItem}
+          />
+        </Suspense>
       </Modal>
 
       {extraModals}
     </div>
   );
 }
+
+export const TransactionPageTemplate = memo(TransactionPageTemplateRaw) as typeof TransactionPageTemplateRaw;

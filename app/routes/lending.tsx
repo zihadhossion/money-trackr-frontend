@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { FiTrendingUp, FiTrendingDown, FiUser, FiCalendar, FiClock, FiCheckCircle, FiEdit2, FiTrash2 } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { useSettings } from '../contexts/SettingsContext';
@@ -135,7 +135,7 @@ export default function LendingPage() {
       onAddClick={() => { setEditingLending(null); setShowModal(true); }}
       onFormSubmit={handleFormSubmit}
       onDeleteConfirm={confirmDelete}
-      renderItem={(lending, idx) => (
+      renderItem={useCallback((lending: Lending, idx: number) => (
         <div 
           key={lending._id} 
           className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 hover:bg-[var(--bg-secondary)]/30 transition-colors group animate-fade-in"
@@ -199,7 +199,7 @@ export default function LendingPage() {
             </div>
           </div>
         </div>
-      )}
+      ), [settings.currency])}
       emptyIcon={<FiTrendingUp className="w-8 h-8" />}
       emptyTitle="No records found"
       emptyText="Start by adding your first lending or borrowing record."

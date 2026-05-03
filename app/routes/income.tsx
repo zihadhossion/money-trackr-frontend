@@ -101,7 +101,7 @@ export default function IncomePage() {
       onAddClick={handleAddClick}
       onFormSubmit={handleFormSubmit}
       onDeleteConfirm={confirmDelete}
-      renderItem={(income, idx) => (
+      renderItem={useCallback((income: Income, idx: number) => (
         <TransactionItem
           key={income._id}
           id={income._id}
@@ -115,7 +115,7 @@ export default function IncomePage() {
           onDelete={pageState.handleDeleteClick}
           index={idx}
         />
-      )}
+      ), [getCategoryInfo, handleEdit, pageState.handleDeleteClick])}
       emptyIcon="💰"
       emptyTitle="Revenue Stream"
       emptyText="No income entries found. Log your earnings to keep your balance accurate."

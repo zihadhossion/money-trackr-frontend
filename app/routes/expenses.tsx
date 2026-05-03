@@ -119,7 +119,7 @@ export default function ExpensesPage() {
       onAddClick={handleAddClick}
       onFormSubmit={handleFormSubmit}
       onDeleteConfirm={confirmDelete}
-      renderItem={(expense, idx) => (
+      renderItem={useCallback((expense: Expense, idx: number) => (
         <TransactionItem
           key={expense._id}
           id={expense._id}
@@ -134,7 +134,7 @@ export default function ExpensesPage() {
           onDelete={pageState.handleDeleteClick}
           index={idx}
         />
-      )}
+      ), [getCategoryInfo, handleEdit, pageState.handleDeleteClick])}
       emptyIcon="💸"
       emptyTitle="Clean Slate!"
       emptyText="You haven't recorded any expenses yet. Start tracking to see insights."

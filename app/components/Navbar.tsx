@@ -2,13 +2,15 @@ import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX, FiFileText, FiPlus, FiEdit2, FiTrash2, FiRepeat } from 'react-icons/fi';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import notesService from '../services/notesService';
 import type { Note } from '../types/note.d';
 import { Modal } from './Modal';
-import { ConfirmModal } from './ConfirmModal';
+const ConfirmModal = lazy(() => import('./ConfirmModal').then(m => ({ default: m.ConfirmModal })));
+import NotesSidebar from './NotesSidebar';
+import { memo } from 'react';
 
-export default function Navbar() {
+const Navbar = memo(function Navbar() {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -127,60 +129,18 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="px-2">
-            <div className="flex items-center justify-between px-3 mb-4">
-              <p className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)]">My Notes</p>
-              <button
-                onClick={() => {
-                  setCurrentNote({ title: '', content: '' });
-                  setIsNoteModalOpen(true);
-                }}
-                className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500 hover:bg-indigo-500 hover:text-white transition-all duration-300"
-                title="Add Note"
-              >
-                <FiPlus className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-2">
-              {notes.length === 0 ? (
-                <div className="px-3 py-4 text-center rounded-2xl border border-dashed border-[var(--border-color)]">
-                  <p className="text-[10px] font-medium text-[var(--text-muted)]">No notes yet</p>
-                </div>
-              ) : (
-                notes.map((note) => (
-                  <div
-                    key={note._id}
-                    className="group p-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] hover:border-indigo-500/30 transition-all duration-300"
-                  >
-                    <div className="flex items-start justify-between mb-1">
-                      <h4 className="font-bold text-xs text-[var(--text-primary)] truncate flex-1">{note.title}</h4>
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <button
-                          onClick={() => handleEditNote(note)}
-                          className="p-1 text-[var(--text-muted)] hover:text-indigo-500 transition-colors"
-                        >
-                          <FiEdit2 className="w-3 h-3" />
-                        </button>
-                        <button
-                          onClick={() => {
-                            setNoteToDelete(note._id);
-                            setIsDeleteModalOpen(true);
-                          }}
-                          className="p-1 text-[var(--text-muted)] hover:text-rose-500 transition-colors"
-                        >
-                          <FiTrash2 className="w-3 h-3" />
-                        </button>
-                      </div>
-                    </div>
-                    <p className="text-[10px] text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
-                      {note.content}
-                    </p>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
+            <NotesSidebar 
+              notes={notes}
+              onAddClick={() => {
+                setCurrentNote({ title: '', content: '' });
+                setIsNoteModalOpen(true);
+              }}
+              onEditClick={handleEditNote}
+              onDeleteClick={(id) => {
+                setNoteToDelete(id);
+                setIsDeleteModalOpen(true);
+              }}
+            />
         </nav>
 
         {/* User section */}
@@ -271,59 +231,19 @@ export default function Navbar() {
               ))}
             </div>
 
-            <div className="flex-1 overflow-y-auto px-1 sm:px-2 mb-4 custom-scrollbar">
-              <div className="flex items-center justify-between px-3 mb-4 sticky top-0 bg-[var(--bg-primary)] py-1 z-10">
-                <p className="text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)]">My Notes</p>
-                <button
-                  onClick={() => {
-                    setCurrentNote({ title: '', content: '' });
-                    setIsNoteModalOpen(true);
-                  }}
-                  className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-500"
-                >
-                  <FiPlus className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-2 pb-4">
-                {notes.length === 0 ? (
-                  <div className="px-3 py-4 text-center rounded-2xl border border-dashed border-[var(--border-color)]">
-                    <p className="text-[9px] sm:text-[10px] font-medium text-[var(--text-muted)]">No notes yet</p>
-                  </div>
-                ) : (
-                  notes.map((note) => (
-                    <div
-                      key={note._id}
-                      className="p-2.5 sm:p-3 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)]"
-                    >
-                      <div className="flex items-start justify-between mb-1">
-                        <h4 className="font-bold text-[11px] sm:text-xs text-[var(--text-primary)] truncate flex-1">{note.title}</h4>
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => handleEditNote(note)}
-                            className="p-1 text-[var(--text-muted)] hover:text-indigo-500"
-                          >
-                            <FiEdit2 className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={() => {
-                              setNoteToDelete(note._id);
-                              setIsDeleteModalOpen(true);
-                            }}
-                            className="p-1 text-[var(--text-muted)] hover:text-rose-500"
-                          >
-                            <FiTrash2 className="w-3 h-3" />
-                          </button>
-                        </div>
-                      </div>
-                      <p className="text-[9px] sm:text-[10px] text-[var(--text-secondary)] line-clamp-2">
-                        {note.content}
-                      </p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
+            <NotesSidebar 
+              notes={notes}
+              onAddClick={() => {
+                setCurrentNote({ title: '', content: '' });
+                setIsNoteModalOpen(true);
+              }}
+              onEditClick={handleEditNote}
+              onDeleteClick={(id) => {
+                setNoteToDelete(id);
+                setIsDeleteModalOpen(true);
+              }}
+              isMobile
+            />
             
             <div className="pt-4 border-t border-[var(--border-color)] mt-4">
               <div className="flex items-center gap-2.5 sm:gap-3 mb-4 px-2">
@@ -406,15 +326,18 @@ export default function Navbar() {
         </form>
       </Modal>
 
-      <ConfirmModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-        onConfirm={handleDeleteNote}
-        title="Delete Note"
-        message="Are you sure you want to delete this note? This action cannot be undone."
-        confirmLabel="Delete Note"
-        variant="danger"
-      />
+      <Suspense fallback={null}>
+        <ConfirmModal
+          isOpen={isDeleteModalOpen}
+          onClose={() => setIsDeleteModalOpen(false)}
+          onConfirm={handleDeleteNote}
+          title="Delete Note"
+          message="Are you sure you want to delete this note? This action cannot be undone."
+          confirmLabel="Delete Note"
+          variant="danger"
+        />
+      </Suspense>
     </>
   );
-}
+});
+export default Navbar;
