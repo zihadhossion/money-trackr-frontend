@@ -1,24 +1,50 @@
 import { useEffect, useState, useMemo } from 'react';
-import { FiPlus, FiEdit2, FiTrash2, FiRepeat, FiUser, FiCalendar, FiClock, FiCheckCircle, FiAlertCircle, FiTrendingUp, FiTrendingDown } from 'react-icons/fi';
+import { FiPlus, FiEdit2, FiTrash2, FiRepeat, FiUser, FiCalendar, FiClock, FiCheckCircle, FiTrendingUp, FiTrendingDown } from 'react-icons/fi';
 import { format } from 'date-fns';
 import { useSettings } from '../contexts/SettingsContext';
 import { getCurrencySymbol } from '../utils/currency';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
+import { Pagination } from '../components/Pagination';
+import { DateFilter } from '../components/DateFilter';
+import { useTransactionPage } from '../hooks/useTransactionPage';
 import { lendingService, LendingType, LendingStatus } from '../services/lendingService';
 import type { Lending, CreateLendingDto } from '../types/lending.d';
 
 export default function LendingPage() {
   const { settings } = useSettings();
   const currencySymbol = getCurrencySymbol(settings.currency);
-  const [lendings, setLendings] = useState<Lending[]>([]);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
+  const itemsPerPage = 10;
+
+  const {
+    items: lendings,
+    totalPages,
+    totalCount,
+    loading,
+    currentPage,
+    setCurrentPage,
+    selectedMonth,
+    setSelectedMonth,
+    selectedYear,
+    setSelectedYear,
+    filterType,
+    setFilterType,
+    showModal: isModalOpen,
+    setShowModal: setIsModalOpen,
+    showDeleteModal: isDeleteModalOpen,
+    setShowDeleteModal: setIsDeleteModalOpen,
+    itemToDelete: lendingToDelete,
+    setItemToDelete: setLendingToDelete,
+    fetchData,
+    handleDeleteClick
+  } = useTransactionPage<Lending>({
+    endpoint: '/lending',
+    dataKey: 'lendings',
+    initialFilterType: 'all'
+  });
+
   const [summary, setSummary] = useState({ totalLent: 0, totalBorrowed: 0 });
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isRepaymentModalOpen, setIsRepaymentModalOpen] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [repaymentAmount, setRepaymentAmount] = useState<number>(0);
   const [currentLending, setCurrentLending] = useState<Partial<Lending>>({
     amount: 0,
@@ -27,45 +53,18 @@ export default function LendingPage() {
     date: new Date().toISOString().split('T')[0],
     notes: '',
   });
-  const [lendingToDelete, setLendingToDelete] = useState<string | null>(null);
   const [lendingForRepayment, setLendingForRepayment] = useState<Lending | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [filterType, setFilterType] = useState<'all' | 'monthly'>('all');
-  const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 10;
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedMonth, selectedYear, filterType]);
+    fetchSummary();
+  }, [lendings]); // Refresh summary when list changes
 
-  useEffect(() => {
-    fetchData();
-  }, [selectedMonth, selectedYear, filterType, currentPage]);
-
-  const fetchData = async () => {
+  const fetchSummary = async () => {
     try {
-      setLoading(true);
-      let startDate: string | undefined;
-      let endDate: string | undefined;
-
-      if (filterType === 'monthly') {
-        startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
-        endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
-      }
-      
-      const [response, summaryData] = await Promise.all([
-        lendingService.getAll(startDate, endDate, currentPage, itemsPerPage),
-        lendingService.getSummary(),
-      ]);
-      setLendings(response.lendings);
-      setTotalPages(response.totalPages);
-      setTotalCount(response.total);
+      const summaryData = await lendingService.getSummary();
       setSummary(summaryData);
     } catch (error) {
-      console.error('Error fetching lending data:', error);
-    } finally {
-      setLoading(false);
+      console.error('Error fetching lending summary:', error);
     }
   };
 
@@ -88,11 +87,6 @@ export default function LendingPage() {
   const handleEdit = (lending: Lending) => {
     setCurrentLending(lending);
     setIsModalOpen(true);
-  };
-
-  const handleDeleteClick = (id: string) => {
-    setLendingToDelete(id);
-    setIsDeleteModalOpen(true);
   };
 
   const confirmDelete = async () => {
@@ -156,8 +150,6 @@ export default function LendingPage() {
     }
   };
 
-  // No longer need client-side slicing
-
   if (loading && lendings.length === 0) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
@@ -166,66 +158,25 @@ export default function LendingPage() {
     );
   }
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
-
   return (
     <div className="space-y-8 pb-10">
-      {/* Header section with Summary Cards */}
       <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-6">
         <div>
           <h1 className="text-3xl font-black text-[var(--text-primary)]">Lending & Borrowing</h1>
           <p className="text-[var(--text-muted)] mt-1 font-medium italic">
-            {filterType === 'all' ? 'Viewing all records' : `Viewing records for ${months[selectedMonth - 1]} ${selectedYear}`}
+            {filterType === 'all' ? 'Viewing all records' : 'Viewing monthly records'}
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <div className="flex p-1 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)]">
-            <button
-              onClick={() => setFilterType('all')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${filterType === 'all' ? 'bg-[var(--bg-primary)] text-indigo-500 shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setFilterType('monthly')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${filterType === 'monthly' ? 'bg-[var(--bg-primary)] text-indigo-500 shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              Monthly
-            </button>
-          </div>
-
-          {filterType === 'monthly' && (
-            <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
-              <div className="relative group flex-1 sm:flex-initial">
-                <select
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                  className="w-full pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-indigo-500/20 transition-all cursor-pointer appearance-none"
-                >
-                  {months.map((month, index) => (
-                    <option key={month} value={index + 1}>{month}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="relative group flex-1 sm:flex-initial">
-                <select
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(Number(e.target.value))}
-                  className="w-full pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
-                >
-                  {years.map((year) => (
-                    <option key={year} value={year}>{year}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
+          <DateFilter
+            filterType={filterType}
+            setFilterType={setFilterType}
+            selectedMonth={selectedMonth}
+            setSelectedMonth={setSelectedMonth}
+            selectedYear={selectedYear}
+            setSelectedYear={setSelectedYear}
+          />
 
           <button
             onClick={openAddModal}
@@ -263,7 +214,6 @@ export default function LendingPage() {
         </div>
       </div>
 
-      {/* Main Content List View */}
       <div className="bg-[var(--bg-primary)] rounded-[2.5rem] border border-[var(--border-color)] overflow-hidden shadow-sm">
         <div className="p-6 border-b border-[var(--border-color)] flex items-center justify-between">
           <h3 className="font-black text-[var(--text-primary)]">All Records</h3>
@@ -351,47 +301,18 @@ export default function LendingPage() {
                 ))}
               </div>
 
-              {totalPages > 1 && (
-                <div className="p-4 border-t border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-secondary)]/30">
-                  <p className="text-xs font-bold text-[var(--text-muted)]">
-                    Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                      disabled={currentPage === 1}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-bold border border-[var(--border-color)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-tertiary)] transition-all"
-                    >
-                      Prev
-                    </button>
-                    <div className="flex items-center gap-1">
-                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                        <button
-                          key={page}
-                          onClick={() => setCurrentPage(page)}
-                          className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${currentPage === page ? 'bg-indigo-500 text-white shadow-md' : 'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-color)] hover:bg-[var(--bg-tertiary)]'}`}
-                        >
-                          {page}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                      disabled={currentPage === totalPages}
-                      className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-bold border border-[var(--border-color)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-tertiary)] transition-all"
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
-              )}
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalCount={totalCount}
+                itemsPerPage={itemsPerPage}
+                onPageChange={setCurrentPage}
+              />
             </>
           )}
         </div>
       </div>
 
-
-      {/* Add/Edit Modal */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

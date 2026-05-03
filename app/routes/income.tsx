@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
-import { FiPlus, FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { FiPlus } from 'react-icons/fi';
 import api from '../services/api';
 import { format } from 'date-fns';
 import { useSettings } from '../contexts/SettingsContext';
@@ -7,26 +7,46 @@ import { getCurrencySymbol } from '../utils/currency';
 import { Modal } from '../components/Modal';
 import { ConfirmModal } from '../components/ConfirmModal';
 import TransactionItem from '../components/TransactionItem';
+import { Pagination } from '../components/Pagination';
+import { DateFilter } from '../components/DateFilter';
+import { useTransactionPage } from '../hooks/useTransactionPage';
 import type { Income } from '../types/income.d';
 import type { Category } from '../types/category.d';
 
 export default function IncomePage() {
   const { settings } = useSettings();
   const currencySymbol = getCurrencySymbol(settings.currency);
-  const [incomes, setIncomes] = useState<Income[]>([]);
-  const [totalPages, setTotalPages] = useState(0);
-  const [totalCount, setTotalCount] = useState(0);
+  
+  const {
+    items: incomes,
+    totalPages,
+    totalCount,
+    loading,
+    currentPage,
+    setCurrentPage,
+    selectedMonth,
+    setSelectedMonth,
+    selectedYear,
+    setSelectedYear,
+    filterType,
+    setFilterType,
+    showModal,
+    setShowModal,
+    showDeleteModal,
+    setShowDeleteModal,
+    itemToDelete,
+    setItemToDelete,
+    fetchData,
+    handleDeleteClick
+  } = useTransactionPage<Income>({
+    endpoint: '/income',
+    dataKey: 'incomes'
+  });
+
   const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [showDeleteModal, setShowDeleteModal] = useState(false);
-  const [itemToDelete, setItemToDelete] = useState<string | null>(null);
   const [editingIncome, setEditingIncome] = useState<Income | null>(null);
-  const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
-  const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
-  const [filterType, setFilterType] = useState<'monthly' | 'all'>('monthly');
-  const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+
   const [formData, setFormData] = useState({
     amount: '',
     category: '',
@@ -36,37 +56,17 @@ export default function IncomePage() {
   });
 
   useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedMonth, selectedYear, filterType]);
+    fetchCategories();
+  }, []);
 
-  useEffect(() => {
-    fetchData();
-  }, [selectedMonth, selectedYear, filterType, currentPage]);
-
-  const fetchData = useCallback(async () => {
-    setLoading(true);
+  const fetchCategories = async () => {
     try {
-      let url = `/income?page=${currentPage}&limit=${itemsPerPage}`;
-      if (filterType === 'monthly') {
-        const startDate = new Date(selectedYear, selectedMonth - 1, 1).toISOString();
-        const endDate = new Date(selectedYear, selectedMonth, 0, 23, 59, 59).toISOString();
-        url += `&startDate=${startDate}&endDate=${endDate}`;
-      }
-      
-      const [incomesRes, categoriesRes] = await Promise.all([
-        api.get(url),
-        api.get('/categories?type=income'),
-      ]);
-      setIncomes(incomesRes.data.incomes);
-      setTotalPages(incomesRes.data.totalPages);
-      setTotalCount(incomesRes.data.total);
-      setCategories(categoriesRes.data.categories);
+      const res = await api.get('/categories?type=income');
+      setCategories(res.data.categories);
     } catch (error) {
-      console.error('Failed to fetch data:', error);
-    } finally {
-      setLoading(false);
+      console.error('Failed to fetch categories:', error);
     }
-  }, [selectedMonth, selectedYear, filterType, currentPage]);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,11 +101,6 @@ export default function IncomePage() {
       notes: income.notes,
     });
     setShowModal(true);
-  }, []);
-
-  const handleDeleteClick = useCallback((id: string) => {
-    setItemToDelete(id);
-    setShowDeleteModal(true);
   }, []);
 
   const confirmDelete = async () => {
@@ -144,8 +139,6 @@ export default function IncomePage() {
     return incomes.reduce((sum, income) => sum + income.amount, 0);
   }, [incomes]);
 
-  // No longer need client-side slicing
-
   if (loading && incomes.length === 0) {
     return (
       <div className="space-y-6 animate-pulse w-full max-w-[1400px]">
@@ -157,15 +150,8 @@ export default function IncomePage() {
     );
   }
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-  const years = Array.from({ length: 5 }, (_, i) => new Date().getFullYear() - i);
-
   return (
     <div className="space-y-8 w-full max-w-[1400px] animate-fade-in">
-      {/* Header section */}
       <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-6">
         <div className="space-y-1">
           <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Income</h1>
@@ -175,48 +161,16 @@ export default function IncomePage() {
         </div>
         
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-          <div className="flex p-1 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)]">
-            <button
-              onClick={() => setFilterType('monthly')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${filterType === 'monthly' ? 'bg-[var(--bg-primary)] text-emerald-500 shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              Monthly
-            </button>
-            <button
-              onClick={() => setFilterType('all')}
-              className={`px-4 py-2 rounded-xl text-sm font-bold transition-all ${filterType === 'all' ? 'bg-[var(--bg-primary)] text-emerald-500 shadow-sm' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              All
-            </button>
-          </div>
-
-          {filterType === 'monthly' && (
-            <div className="flex items-center gap-2 p-1.5 bg-[var(--bg-tertiary)] rounded-2xl border border-[var(--border-color)] shadow-sm">
-              <div className="relative group flex-1 sm:flex-initial">
-                <select
-                  value={selectedMonth}
-                  onChange={(e) => setSelectedMonth(Number(e.target.value))}
-                  className="w-full pl-3 pr-8 py-2 rounded-xl bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm border-none focus:ring-2 focus:ring-emerald-500/20 transition-all cursor-pointer appearance-none"
-                >
-                  {months.map((month, index) => (
-                    <option key={month} value={index + 1}>{month}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="relative group flex-1 sm:flex-initial">
-                <select
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(Number(e.target.value))}
-                  className="w-full pl-3 pr-8 py-2 rounded-xl bg-transparent text-[var(--text-secondary)] text-sm font-bold border-none hover:bg-[var(--bg-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer appearance-none"
-                >
-                  {years.map((year) => (
-                    <option key={year} value={year}>{year}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          )}
+          <DateFilter
+            filterType={filterType}
+            setFilterType={setFilterType}
+            selectedMonth={selectedMonth}
+            setSelectedMonth={setSelectedMonth}
+            selectedYear={selectedYear}
+            setSelectedYear={setSelectedYear}
+            activeColorClass="text-emerald-500"
+            ringColorClass="focus:ring-emerald-500/20"
+          />
 
           <button 
             onClick={openAddModal} 
@@ -228,7 +182,6 @@ export default function IncomePage() {
         </div>
       </div>
 
-      {/* Ledger style list */}
       <div className="bg-[var(--bg-primary)] rounded-[var(--radius-primary)] border border-[var(--border-color)] overflow-hidden shadow-premium">
         {incomes.length === 0 ? (
           <div className="p-20 text-center">
@@ -267,40 +220,14 @@ export default function IncomePage() {
               })}
             </div>
             
-            {totalPages > 1 && (
-              <div className="p-4 border-t border-[var(--border-color)] flex items-center justify-between bg-[var(--bg-secondary)]/30">
-                <p className="text-xs font-bold text-[var(--text-muted)]">
-                  Showing {((currentPage - 1) * itemsPerPage) + 1} to {Math.min(currentPage * itemsPerPage, totalCount)} of {totalCount}
-                </p>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-bold border border-[var(--border-color)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-tertiary)] transition-all"
-                  >
-                    Prev
-                  </button>
-                  <div className="flex items-center gap-1">
-                    {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                      <button
-                        key={page}
-                        onClick={() => setCurrentPage(page)}
-                        className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${currentPage === page ? 'bg-emerald-500 text-white shadow-md' : 'bg-[var(--bg-primary)] text-[var(--text-primary)] border border-[var(--border-color)] hover:bg-[var(--bg-tertiary)]'}`}
-                      >
-                        {page}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                    disabled={currentPage === totalPages}
-                    className="px-3 py-1.5 rounded-lg bg-[var(--bg-primary)] text-[var(--text-primary)] text-xs font-bold border border-[var(--border-color)] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[var(--bg-tertiary)] transition-all"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalCount={totalCount}
+              itemsPerPage={itemsPerPage}
+              onPageChange={setCurrentPage}
+              activeColorClass="bg-emerald-500"
+            />
           </>
         )}
       </div>
