@@ -2,43 +2,26 @@ import { useEffect, useState } from 'react';
 import { FiSave, FiMoon, FiSun, FiSettings, FiBriefcase, FiZap } from 'react-icons/fi';
 import api from '../services/api';
 import { useTheme } from '../contexts/ThemeContext';
+import { useSettings } from '../contexts/SettingsContext';
+import { getCurrencySymbol } from '../utils/currency';
 import type { Settings } from '../types/settings';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
-  const [settings, setSettings] = useState<Settings>({
-    currency: 'BDT',
-    monthlyBudget: 0,
-  });
-  const [loading, setLoading] = useState(true);
+  const { settings: globalSettings, updateSettings } = useSettings();
+  const [settings, setSettings] = useState<Settings>(globalSettings);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    fetchSettings();
-  }, []);
-
-  const fetchSettings = async () => {
-    setLoading(true);
-    try {
-      const res = await api.get('/users/settings');
-      if (res.data.settings) {
-        setSettings({
-          currency: res.data.settings.currency || 'BDT',
-          monthlyBudget: res.data.settings.monthlyBudget || 0,
-        });
-      }
-    } catch (error) {
-      console.error('Failed to fetch settings:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    setSettings(globalSettings);
+  }, [globalSettings]);
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      await api.put('/users/settings', settings);
+      await updateSettings(settings);
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } catch (error) {
@@ -169,7 +152,7 @@ export default function SettingsPage() {
                   <p className="text-xs font-bold text-[var(--text-muted)] max-w-[240px]">System will notify you once utilization crosses 80% threshold.</p>
                 </div>
                 <div className="relative">
-                  <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-[var(--text-muted)] text-lg mr-2">৳</span>
+                  <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-[var(--text-muted)] text-lg mr-2">{getCurrencySymbol(settings.currency)}</span>
                   <input
                     type="number"
                     value={settings.monthlyBudget}
