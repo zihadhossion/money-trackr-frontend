@@ -62,17 +62,24 @@ export function TransactionForm({
       delete submissionData.personName;
       delete submissionData.lendingType;
       delete submissionData.dueDate;
+      delete submissionData.status;
     } else if (type === 'expense') {
       delete submissionData.source;
       delete submissionData.personName;
       delete submissionData.lendingType;
       delete submissionData.dueDate;
+      delete submissionData.status;
     } else if (type === 'lending') {
       delete submissionData.category;
       delete submissionData.source;
       delete submissionData.isRecurring;
       submissionData.type = formData.lendingType;
       delete submissionData.lendingType;
+      
+      // Only include status if editing (CreateLendingDto doesn't allow it)
+      if (!isEditing) {
+        delete submissionData.status;
+      }
     }
 
     onSubmit(submissionData);
