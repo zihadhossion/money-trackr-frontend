@@ -1,80 +1,14 @@
 import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
-import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX, FiFileText, FiPlus, FiEdit2, FiTrash2, FiRepeat } from 'react-icons/fi';
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
-import notesService from '../services/notesService';
-import type { Note } from '../types/note.d';
-import { Modal } from './Modal';
-const ConfirmModal = lazy(() => import('./ConfirmModal').then(m => ({ default: m.ConfirmModal })));
-import NotesSidebar from './NotesSidebar';
-import { memo } from 'react';
+import { FiHome, FiTrendingUp, FiTrendingDown, FiGrid, FiSettings, FiLogOut, FiSun, FiMoon, FiMenu, FiX, FiFileText, FiRepeat } from 'react-icons/fi';
+import { useState, memo } from 'react';
 
 const Navbar = memo(function Navbar() {
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [currentNote, setCurrentNote] = useState<Partial<Note>>({ title: '', content: '' });
-  const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
-
-  const fetchNotes = useCallback(async () => {
-    try {
-      if (user) {
-        const data = await notesService.getNotes();
-        setNotes(data);
-      }
-    } catch (error) {
-      console.error('Error fetching notes:', error);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    fetchNotes();
-  }, [fetchNotes]);
-
-  const handleSaveNote = async (e: React.FormEvent) => {
-    e.preventDefault();
-    try {
-      if (currentNote._id) {
-        await notesService.updateNote(currentNote._id, {
-          title: currentNote.title,
-          content: currentNote.content,
-        });
-      } else {
-        await notesService.createNote({
-          title: currentNote.title || '',
-          content: currentNote.content || '',
-        });
-      }
-      setIsNoteModalOpen(false);
-      setCurrentNote({ title: '', content: '' });
-      fetchNotes();
-    } catch (error) {
-      console.error('Error saving note:', error);
-    }
-  };
-
-  const handleEditNote = (note: Note) => {
-    setCurrentNote(note);
-    setIsNoteModalOpen(true);
-  };
-
-  const handleDeleteNote = async () => {
-    if (noteToDelete) {
-      try {
-        await notesService.deleteNote(noteToDelete);
-        setIsDeleteModalOpen(false);
-        setNoteToDelete(null);
-        fetchNotes();
-      } catch (error) {
-        console.error('Error deleting note:', error);
-      }
-    }
-  };
 
   const handleSignOut = async () => {
     await signOut();
@@ -86,6 +20,7 @@ const Navbar = memo(function Navbar() {
     { to: '/income', icon: FiTrendingUp, label: 'Income' },
     { to: '/expenses', icon: FiTrendingDown, label: 'Expenses' },
     { to: '/lending', icon: FiRepeat, label: 'Lending' },
+    { to: '/notes', icon: FiFileText, label: 'My Notes' },
     { to: '/categories', icon: FiGrid, label: 'Categories' },
     { to: '/settings', icon: FiSettings, label: 'Settings' },
   ];
@@ -128,19 +63,6 @@ const Navbar = memo(function Navbar() {
               </NavLink>
             ))}
           </div>
-
-            <NotesSidebar 
-              notes={notes}
-              onAddClick={() => {
-                setCurrentNote({ title: '', content: '' });
-                setIsNoteModalOpen(true);
-              }}
-              onEditClick={handleEditNote}
-              onDeleteClick={(id) => {
-                setNoteToDelete(id);
-                setIsDeleteModalOpen(true);
-              }}
-            />
         </nav>
 
         {/* User section */}
@@ -210,7 +132,7 @@ const Navbar = memo(function Navbar() {
         <div className="lg:hidden fixed inset-0 z-40 pt-14 sm:pt-16">
           <div className="absolute inset-0 bg-surface-900/40 backdrop-blur-sm animate-in fade-in duration-300" onClick={() => setMobileMenuOpen(false)} />
           <nav className="relative bg-[var(--bg-primary)] h-full w-[260px] sm:w-[280px] p-3 sm:p-4 flex flex-col shadow-2xl animate-in slide-in-from-left duration-300">
-            <div className="space-y-1 sm:space-y-1.5 mb-6">
+            <div className="space-y-1 sm:space-y-1.5 mb-6 flex-1 overflow-y-auto custom-scrollbar">
               <p className="px-4 text-[9px] sm:text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] mb-2">Menu</p>
               {navLinks.map((link) => (
                 <NavLink
@@ -230,22 +152,8 @@ const Navbar = memo(function Navbar() {
                 </NavLink>
               ))}
             </div>
-
-            <NotesSidebar 
-              notes={notes}
-              onAddClick={() => {
-                setCurrentNote({ title: '', content: '' });
-                setIsNoteModalOpen(true);
-              }}
-              onEditClick={handleEditNote}
-              onDeleteClick={(id) => {
-                setNoteToDelete(id);
-                setIsDeleteModalOpen(true);
-              }}
-              isMobile
-            />
             
-            <div className="pt-4 border-t border-[var(--border-color)] mt-4">
+            <div className="pt-4 border-t border-[var(--border-color)] mt-auto">
               <div className="flex items-center gap-2.5 sm:gap-3 mb-4 px-2">
                 {user?.photoURL ? (
                   <img src={user.photoURL} alt={user.displayName} className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ring-2 ring-[var(--border-color)]" />
@@ -278,65 +186,6 @@ const Navbar = memo(function Navbar() {
           </nav>
         </div>
       )}
-      {/* Modals */}
-      <Modal
-        isOpen={isNoteModalOpen}
-        onClose={() => setIsNoteModalOpen(false)}
-        title={currentNote._id ? 'Edit Note' : 'Add Note'}
-        subtitle="Quick Thoughts"
-      >
-        <form onSubmit={handleSaveNote} className="space-y-5">
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">Title</label>
-            <input
-              type="text"
-              required
-              value={currentNote.title}
-              onChange={(e) => setCurrentNote({ ...currentNote, title: e.target.value })}
-              className="w-full px-5 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-semibold"
-              placeholder="Enter note title..."
-            />
-          </div>
-          <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">Content</label>
-            <textarea
-              required
-              rows={4}
-              value={currentNote.content}
-              onChange={(e) => setCurrentNote({ ...currentNote, content: e.target.value })}
-              className="w-full px-5 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all leading-relaxed"
-              placeholder="What's on your mind?"
-            />
-          </div>
-          <div className="flex gap-4 pt-4">
-            <button
-              type="button"
-              onClick={() => setIsNoteModalOpen(false)}
-              className="flex-1 px-6 py-4 rounded-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold hover:bg-[var(--bg-tertiary)] transition-all"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex-1 px-6 py-4 rounded-2xl bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] transition-all"
-            >
-              {currentNote._id ? 'Update' : 'Save'} Note
-            </button>
-          </div>
-        </form>
-      </Modal>
-
-      <Suspense fallback={null}>
-        <ConfirmModal
-          isOpen={isDeleteModalOpen}
-          onClose={() => setIsDeleteModalOpen(false)}
-          onConfirm={handleDeleteNote}
-          title="Delete Note"
-          message="Are you sure you want to delete this note? This action cannot be undone."
-          confirmLabel="Delete Note"
-          variant="danger"
-        />
-      </Suspense>
     </>
   );
 });

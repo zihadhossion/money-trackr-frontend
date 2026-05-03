@@ -2,9 +2,9 @@ import api from './api';
 import type { Note, CreateNoteDto, UpdateNoteDto } from '../types/note.d';
 
 const notesService = {
-  getNotes: async () => {
-    const response = await api.get<{ notes: Note[] }>('/notes');
-    return response.data.notes;
+  getNotes: async (params?: { search?: string; page?: number; limit?: number }) => {
+    const response = await api.get<{ notes: Note[]; total: number; page: number; totalPages: number }>('/notes', { params });
+    return response.data;
   },
 
   createNote: async (noteData: CreateNoteDto) => {
