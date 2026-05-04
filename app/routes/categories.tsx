@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FiPlus, FiTrash2, FiCheck } from 'react-icons/fi';
 import api from '../services/api';
 import { Modal } from '../components/Modal';
+import { Select } from '../components/Select';
 import type { Category } from '../types/category';
 
 export default function CategoriesPage() {
@@ -213,17 +214,15 @@ export default function CategoriesPage() {
                   required
                 />
               </div>
-              <div>
-                <label className="text-[10px] font-black uppercase text-[var(--text-muted)] tracking-widest block mb-1.5 ml-1">Category Type</label>
-                <select
-                  value={formData.type}
-                  onChange={e => setFormData({ ...formData, type: e.target.value })}
-                  className="w-full px-5 py-4 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold focus:outline-none focus:border-indigo-500 transition-all"
-                >
-                  <option value="expense">Expense Entry</option>
-                  <option value="income">Income Entry</option>
-                </select>
-              </div>
+              <Select
+                label="Category Type"
+                value={formData.type}
+                onChange={e => setFormData({ ...formData, type: e.target.value })}
+                className="w-full px-5 py-4 rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold focus:outline-none focus:border-indigo-500 transition-all pr-12"
+              >
+                <option value="expense">Expense Entry</option>
+                <option value="income">Income Entry</option>
+              </Select>
             </div>
 
             <div className="space-y-6 text-center">

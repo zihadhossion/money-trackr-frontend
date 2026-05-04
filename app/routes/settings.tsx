@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { FiSave, FiMoon, FiSun, FiSettings, FiBriefcase, FiZap } from 'react-icons/fi';
+import { Select } from '../components/Select';
 import api from '../services/api';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSettings } from '../contexts/SettingsContext';
@@ -70,24 +71,24 @@ export default function SettingsPage() {
            </div>
            
            <div className="p-5 sm:p-8 space-y-8 sm:space-y-10">
-              {/* Currency */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start">
-                <div className="space-y-1">
-                  <label className="text-sm font-black text-[var(--text-primary)] tracking-tight">Base Currency</label>
-                  <p className="text-[11px] sm:text-xs font-bold text-[var(--text-muted)] max-w-[240px]">This will be used for all totals and statistical charts.</p>
-                </div>
-                <select
-                  value={settings.currency}
-                  onChange={e => setSettings({ ...settings, currency: e.target.value })}
-                  className="w-full px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold text-sm focus:outline-none focus:border-indigo-500 transition-all cursor-pointer shadow-sm"
-                >
-                  <option value="BDT">৳ BDT - Bangladeshi Taka</option>
-                  <option value="USD">$ USD - US Dollar</option>
-                  <option value="EUR">€ EUR - Euro</option>
-                  <option value="GBP">£ GBP - British Pound</option>
-                  <option value="INR">₹ INR - Indian Rupee</option>
-                </select>
-              </div>
+              <Select
+                label={
+                  <div className="space-y-1">
+                    <label className="text-sm font-black text-[var(--text-primary)] tracking-tight">Base Currency</label>
+                    <p className="text-[11px] sm:text-xs font-bold text-[var(--text-muted)] max-w-[240px]">This will be used for all totals and statistical charts.</p>
+                  </div>
+                }
+                containerClass="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start"
+                value={settings.currency}
+                onChange={e => setSettings({ ...settings, currency: e.target.value })}
+                className="w-full px-4 py-3 sm:px-5 sm:py-3.5 rounded-xl sm:rounded-2xl border-2 border-[var(--border-color)] bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold text-sm focus:outline-none focus:border-indigo-500 transition-all cursor-pointer shadow-sm pr-10"
+              >
+                <option value="BDT">৳ BDT - Bangladeshi Taka</option>
+                <option value="USD">$ USD - US Dollar</option>
+                <option value="EUR">€ EUR - Euro</option>
+                <option value="GBP">£ GBP - British Pound</option>
+                <option value="INR">₹ INR - Indian Rupee</option>
+              </Select>
 
               {/* Theme Selector */}
               <div className="space-y-4">
