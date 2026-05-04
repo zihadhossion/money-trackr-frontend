@@ -6,5 +6,7 @@ export interface AuthContextType {
   error: string | null;
   signIn: () => Promise<void>;
   signOut: () => Promise<void>;
+  updateUser: (profile: { displayName?: string }) => Promise<void>;
+  uploadProfileImage: (image: File) => Promise<void>;
   isAuthenticated: boolean;
 }
