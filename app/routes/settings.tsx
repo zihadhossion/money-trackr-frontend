@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { FiSave, FiMoon, FiSun, FiSettings, FiBriefcase, FiZap } from 'react-icons/fi';
+import { Link } from 'react-router';
+import { FiSave, FiMoon, FiSun, FiSettings, FiBriefcase, FiZap, FiBook, FiShield } from 'react-icons/fi';
 import { Select } from '../components/Select';
 import api from '../services/api';
 import { useTheme } from '../contexts/ThemeContext';
@@ -204,6 +205,44 @@ export default function SettingsPage() {
         </div>
       </div>
       
+      {/* Station Resources */}
+      <section className="space-y-4">
+         <div className="flex items-center justify-between px-2">
+            <h3 className="text-xs font-black uppercase tracking-widest text-[var(--text-muted)]">Station Resources</h3>
+         </div>
+         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Link 
+              to="/documentation"
+              className="bg-[var(--bg-primary)] rounded-[32px] border border-[var(--border-color)] p-6 hover:border-indigo-500/50 transition-all group shadow-premium"
+            >
+               <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                     <FiBook />
+                  </div>
+                  <div>
+                     <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">System Documentation</p>
+                     <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">User Guide & Core Logic</p>
+                  </div>
+               </div>
+            </Link>
+            <Link 
+              to="/security-audit"
+              className="bg-[var(--bg-primary)] rounded-[32px] border border-[var(--border-color)] p-6 hover:border-emerald-500/50 transition-all group shadow-premium"
+            >
+               <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
+                     <FiShield />
+                  </div>
+                  <div>
+                     <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">Security Audit</p>
+                     <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">Protocol Integrity Report</p>
+                  </div>
+               </div>
+            </Link>
+         </div>
+      </section>
+
+      
       {/* App Terminal Footer */}
       <div className="pt-8 pb-12 flex flex-col md:flex-row md:items-center justify-between border-t border-[var(--border-color)] opacity-70">
         <div className="space-y-1">
@@ -211,8 +250,8 @@ export default function SettingsPage() {
           <p className="text-[10px] font-bold text-[var(--text-muted)]">© {new Date().getFullYear()} Proprietary Financial Architecture. All results encrypted.</p>
         </div>
         <div className="flex gap-6 mt-4 md:mt-0">
-           <a href="#" className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-indigo-500 transition-colors">Documentation</a>
-           <a href="#" className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-indigo-500 transition-colors">Security Audit</a>
+           <Link to="/documentation" className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-indigo-500 transition-colors">Documentation</Link>
+           <Link to="/security-audit" className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-indigo-500 transition-colors">Security Audit</Link>
         </div>
       </div>
     </div>

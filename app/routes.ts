@@ -13,5 +13,7 @@ export default [
     route("lending", "routes/lending.tsx"),
     route("notes", "routes/notes.tsx"),
     route("settings", "routes/settings.tsx"),
+    route("documentation", "routes/documentation.tsx"),
+    route("security-audit", "routes/security-audit.tsx"),
   ]),
 ] satisfies RouteConfig;
