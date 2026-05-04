@@ -1,4 +1,4 @@
-import { User } from './user.d';
+import { User } from "./user.d";
 
 export interface AuthContextType {
   user: User | null;
