@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { FiUser, FiCalendar, FiClock, FiTrendingUp, FiTrendingDown } from 'react-icons/fi';
+import { Select } from './Select';
 import { format } from 'date-fns';
 import type { Category } from '../types/category.d';
 
@@ -157,20 +158,19 @@ export function TransactionForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Category (Income/Expense only) */}
           {type !== 'lending' && (
-            <div className="space-y-1.5">
-              <label className={labelClass}>Category</label>
-              <select
-                value={formData.category}
-                onChange={e => setFormData({ ...formData, category: e.target.value })}
-                className={`${inputClass} cursor-pointer ${accentBorderClass}`}
-                required
-              >
-                <option value="">Select</option>
-                {categories.map(cat => (
-                  <option key={cat._id} value={cat.name}>{cat.name}</option>
-                ))}
-              </select>
-            </div>
+            <Select
+              label="Category"
+              labelClass={labelClass}
+              value={formData.category}
+              onChange={e => setFormData({ ...formData, category: e.target.value })}
+              className={`${inputClass} ${accentBorderClass} pr-10`}
+              required
+            >
+              <option value="">Select</option>
+              {categories.map(cat => (
+                <option key={cat._id} value={cat.name}>{cat.name}</option>
+              ))}
+            </Select>
           )}
 
           {/* Date */}
@@ -248,18 +248,17 @@ export function TransactionForm({
 
         {/* Status (Lending edit only) */}
         {type === 'lending' && isEditing && (
-          <div className="space-y-1.5">
-            <label className={labelClass}>Status</label>
-            <select
-              value={formData.status}
-              onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-              className={inputClass}
-            >
-              <option value="PENDING">Pending</option>
-              <option value="PARTIAL">Partial</option>
-              <option value="PAID">Paid</option>
-            </select>
-          </div>
+          <Select
+            label="Status"
+            labelClass={labelClass}
+            value={formData.status}
+            onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+            className={`${inputClass} pr-10`}
+          >
+            <option value="PENDING">Pending</option>
+            <option value="PARTIAL">Partial</option>
+            <option value="PAID">Paid</option>
+          </Select>
         )}
       </div>
 

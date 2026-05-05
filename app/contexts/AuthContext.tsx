@@ -80,12 +80,48 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const updateUser = async (profile: { displayName?: string }) => {
+    try {
+      setLoading(true);
+      const response = await api.put('/users/profile', profile);
+      if (response.data.user) {
+        setUser(response.data.user);
+      }
+    } catch (err: any) {
+      console.error('Update profile error:', err);
+      setError(err.response?.data?.message || err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const uploadProfileImage = async (image: File) => {
+    try {
+      setLoading(true);
+      const formData = new FormData();
+      formData.append('image', image);
+
+      const response = await api.post('/users/profile/image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      if (response.data.user) {
+        setUser(response.data.user);
+      }
+    } catch (err: any) {
+      console.error('Upload profile image error:', err);
+      setError(err.response?.data?.message || err.message);
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const signOut = async () => {
     setLoading(true);
     try {
-      // Clear session cookie
       await api.post('/auth/logout');
-
       setUser(null);
     } catch (err: any) {
       console.error('Sign out error:', err);
@@ -103,6 +139,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         error,
         signIn,
         signOut,
+        updateUser,
+        uploadProfileImage,
         isAuthenticated: !!user,
       }}
     >
