@@ -102,7 +102,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const formData = new FormData();
       formData.append('image', image);
 
-      const response = await api.post('/users/profile/image', formData);
+      const response = await api.post('/users/profile/image', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
 
       if (response.data.user) {
         setUser(response.data.user);

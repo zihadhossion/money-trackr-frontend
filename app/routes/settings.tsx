@@ -144,8 +144,8 @@ export default function SettingsPage() {
             <div className="space-y-3">
               <div
                 className={`relative flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-6 text-center transition-all ${isDragging
-                    ? 'border-sky-500 bg-sky-500/10'
-                    : 'border-[var(--border-color)] bg-[var(--bg-secondary)]'
+                  ? 'border-sky-500 bg-sky-500/10'
+                  : 'border-[var(--border-color)] bg-[var(--bg-secondary)]'
                   } ${uploadingImage ? 'opacity-70' : 'hover:border-sky-400'} cursor-pointer`}
                 onClick={() => fileInputRef.current?.click()}
                 onDragOver={event => {
@@ -253,8 +253,8 @@ export default function SettingsPage() {
                 <button
                   onClick={() => handleThemeChange('light')}
                   className={`flex items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl sm:rounded-[24px] border-2 transition-all duration-300 ${theme === 'light'
-                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/10 shadow-lg shadow-indigo-500/5'
-                      : 'border-[var(--border-color)] hover:border-surface-400 bg-[var(--bg-primary)]'
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/10 shadow-lg shadow-indigo-500/5'
+                    : 'border-[var(--border-color)] hover:border-surface-400 bg-[var(--bg-primary)]'
                     }`}
                 >
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-xl shadow-sm ${theme === 'light' ? 'bg-white text-amber-500' : 'bg-surface-100 text-[var(--text-muted)]'}`}>
@@ -268,8 +268,8 @@ export default function SettingsPage() {
                 <button
                   onClick={() => handleThemeChange('dark')}
                   className={`flex items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl sm:rounded-[24px] border-2 transition-all duration-300 ${theme === 'dark'
-                      ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/10 shadow-lg shadow-indigo-500/5'
-                      : 'border-[var(--border-color)] hover:border-surface-400 bg-[var(--bg-primary)]'
+                    ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/10 shadow-lg shadow-indigo-500/5'
+                    : 'border-[var(--border-color)] hover:border-surface-400 bg-[var(--bg-primary)]'
                     }`}
                 >
                   <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-xl shadow-sm ${theme === 'dark' ? 'bg-surface-800 text-indigo-400' : 'bg-surface-100 text-[var(--text-muted)]'}`}>
@@ -339,8 +339,8 @@ export default function SettingsPage() {
             onClick={handleSave}
             disabled={saving}
             className={`flex items-center justify-center gap-3 px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl transition-all active:scale-95 disabled:opacity-50 ${saved
-                ? 'bg-emerald-500 text-white shadow-emerald-500/20'
-                : 'bg-indigo-500 text-white shadow-indigo-500/20 hover:bg-indigo-600 hover:-translate-y-1'
+              ? 'bg-emerald-500 text-white shadow-emerald-500/20'
+              : 'bg-indigo-500 text-white shadow-indigo-500/20 hover:bg-indigo-600 hover:-translate-y-1'
               }`}
           >
             {saving ? (
@@ -397,10 +397,6 @@ export default function SettingsPage() {
         <div className="space-y-1">
           <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">Money Trackr v1.0.4 - Premium Core</p>
           <p className="text-[10px] font-bold text-[var(--text-muted)]">© {new Date().getFullYear()} Proprietary Financial Architecture. All results encrypted.</p>
-        </div>
-        <div className="flex gap-6 mt-4 md:mt-0">
-          <Link to="/documentation" className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-indigo-500 transition-colors">Documentation</Link>
-          <Link to="/security-audit" className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] hover:text-indigo-500 transition-colors">Security Audit</Link>
         </div>
       </div>
     </div>
