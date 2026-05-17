@@ -37,18 +37,21 @@ export default function ExpensesPage() {
     }
   };
 
+  const buildExpensePayload = (formData: any) => ({
+    amount: Number(formData.amount),
+    category: formData.category,
+    date: formData.date,
+    notes: formData.notes ?? '',
+    isRecurring: Boolean(formData.isRecurring),
+  });
+
   const handleFormSubmit = async (formData: any) => {
     try {
+      const payload = buildExpensePayload(formData);
       if (editingExpense) {
-        await api.put(`/expenses/${editingExpense._id}`, {
-          ...formData,
-          amount: Number(formData.amount),
-        });
+        await api.put(`/expenses/${editingExpense._id}`, payload);
       } else {
-        await api.post('/expenses', {
-          ...formData,
-          amount: Number(formData.amount),
-        });
+        await api.post('/expenses', payload);
       }
       setShowModal(false);
       setEditingExpense(null);

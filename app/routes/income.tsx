@@ -11,7 +11,7 @@ import type { Category } from '../types/category.d';
 export default function IncomePage() {
   const { settings } = useSettings();
   const currencySymbol = getCurrencySymbol(settings.currency);
-  
+
   const pageState = useTransactionPage<Income>({
     endpoint: '/income',
     dataKey: 'incomes'
@@ -34,18 +34,21 @@ export default function IncomePage() {
     }
   };
 
+  const buildIncomePayload = (formData: any) => ({
+    amount: Number(formData.amount),
+    category: formData.category,
+    source: formData.source ?? '',
+    date: formData.date,
+    notes: formData.notes ?? '',
+  });
+
   const handleFormSubmit = async (formData: any) => {
     try {
+      const payload = buildIncomePayload(formData);
       if (editingIncome) {
-        await api.put(`/income/${editingIncome._id}`, {
-          ...formData,
-          amount: Number(formData.amount),
-        });
+        await api.put(`/income/${editingIncome._id}`, payload);
       } else {
-        await api.post('/income', {
-          ...formData,
-          amount: Number(formData.amount),
-        });
+        await api.post('/income', payload);
       }
       setShowModal(false);
       setEditingIncome(null);
