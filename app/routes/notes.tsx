@@ -12,7 +12,7 @@ export default function NotesPage() {
   const [page, setPage] = useState(1);
   const [limit] = useState(12);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  
+
   const { notes, loading, totalNotes, totalPages, addNote, updateNote, deleteNote } = useNotes(debouncedSearch, page, limit);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -85,9 +85,9 @@ export default function NotesPage() {
             <p className="text-sm text-[var(--text-muted)] font-medium">Capture your thoughts and ideas</p>
           </div>
         </div>
-        
+
         <div className="flex flex-wrap items-center gap-3">
-          <div className="relative group flex-1 md:flex-none md:min-w-[300px]">
+          <div className="relative group md:min-w-[300px]">
             <FiSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-indigo-500 transition-colors w-4 h-4" />
             <input
               type="text"
@@ -144,7 +144,7 @@ export default function NotesPage() {
               {debouncedSearch ? 'No matching notes found' : 'No notes yet'}
             </h3>
             <p className="text-[var(--text-muted)] text-center max-w-md mb-8 leading-relaxed">
-              {debouncedSearch 
+              {debouncedSearch
                 ? `We couldn't find any notes matching "${debouncedSearch}". Try a different search term.`
                 : 'Start by creating your first note. It could be a reminder, a thought, or a quick list.'}
             </p>
@@ -162,7 +162,7 @@ export default function NotesPage() {
             )}
           </div>
         ) : (
-          <div className={viewMode === 'grid' 
+          <div className={viewMode === 'grid'
             ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6"
             : "flex flex-col gap-4"
           }>
@@ -195,12 +195,12 @@ export default function NotesPage() {
                     {note.content}
                   </p>
                 </div>
-                
+
                 <div className={`flex items-center gap-2 mt-auto pt-4 border-t border-[var(--border-color)]/50 ${viewMode === 'list' ? 'hidden' : ''}`}>
                   <FiClock className="w-3 h-3 text-[var(--text-muted)]" />
                   <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
-                    {new Date(note.updatedAt || Date.now()).toLocaleDateString('en-US', { 
-                      month: 'short', 
+                    {new Date(note.updatedAt || Date.now()).toLocaleDateString('en-US', {
+                      month: 'short',
                       day: 'numeric',
                       year: 'numeric'
                     })}
