@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import type { CategoryData, TrendData } from './dashboard';
+import type { ReactNode } from "react";
+import type { CategoryData, TrendData } from "./dashboard";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -8,6 +8,7 @@ export interface ModalProps {
   title?: string;
   subtitle?: string;
   maxWidth?: string;
+  disableClose?: boolean;
 }
 
 export interface ConfirmModalProps {
@@ -18,7 +19,8 @@ export interface ConfirmModalProps {
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  variant?: 'danger' | 'warning' | 'info';
+  variant?: "danger" | "warning" | "info";
+  isSubmitting?: boolean;
 }
 
 export interface StatCardProps {
@@ -30,7 +32,7 @@ export interface StatCardProps {
     isPositive: boolean;
     invertColor?: boolean;
   };
-  color?: 'primary' | 'success' | 'danger' | 'warning';
+  color?: "primary" | "success" | "danger" | "warning";
 }
 
 export interface ExpenseChartProps {

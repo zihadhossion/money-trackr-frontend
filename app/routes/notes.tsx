@@ -1,24 +1,50 @@
-import React, { useState, lazy, Suspense, useEffect } from 'react';
-import { FiPlus, FiSearch, FiEdit2, FiTrash2, FiFileText, FiClock, FiGrid, FiList } from 'react-icons/fi';
-import { useNotes } from '../hooks/useNotes';
-import { Modal } from '../components/Modal';
-import { Pagination } from '../components/Pagination';
-const ConfirmModal = lazy(() => import('../components/ConfirmModal').then(m => ({ default: m.ConfirmModal })));
-import type { Note } from '../types/note.d';
+import React, { useState, lazy, Suspense, useEffect } from "react";
+import {
+  FiPlus,
+  FiSearch,
+  FiEdit2,
+  FiTrash2,
+  FiFileText,
+  FiClock,
+  FiGrid,
+  FiList,
+} from "react-icons/fi";
+import { useNotes } from "../hooks/useNotes";
+import { Modal } from "../components/Modal";
+import { Pagination } from "../components/Pagination";
+const ConfirmModal = lazy(() =>
+  import("../components/ConfirmModal").then((m) => ({
+    default: m.ConfirmModal,
+  })),
+);
+import type { Note } from "../types/note.d";
 
 export default function NotesPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [limit] = useState(12);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
 
-  const { notes, loading, totalNotes, totalPages, addNote, updateNote, deleteNote } = useNotes(debouncedSearch, page, limit);
+  const {
+    notes,
+    loading,
+    totalNotes,
+    totalPages,
+    addNote,
+    updateNote,
+    deleteNote,
+  } = useNotes(debouncedSearch, page, limit);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [currentNote, setCurrentNote] = useState<Partial<Note>>({ title: '', content: '' });
+  const [currentNote, setCurrentNote] = useState<Partial<Note>>({
+    title: "",
+    content: "",
+  });
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   // Debounce search query
   useEffect(() => {
@@ -31,6 +57,8 @@ export default function NotesPage() {
 
   const handleSaveNote = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSaving) return;
+    setIsSaving(true);
     try {
       if (currentNote._id) {
         await updateNote(currentNote._id, {
@@ -39,14 +67,16 @@ export default function NotesPage() {
         });
       } else {
         await addNote({
-          title: currentNote.title || 'Untitled Note',
-          content: currentNote.content || '',
+          title: currentNote.title || "Untitled Note",
+          content: currentNote.content || "",
         });
       }
       setIsModalOpen(false);
-      setCurrentNote({ title: '', content: '' });
+      setCurrentNote({ title: "", content: "" });
     } catch (error) {
-      console.error('Error saving note:', error);
+      console.error("Error saving note:", error);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -62,12 +92,16 @@ export default function NotesPage() {
 
   const confirmDelete = async () => {
     if (noteToDelete) {
+      if (isDeleting) return;
+      setIsDeleting(true);
       try {
         await deleteNote(noteToDelete);
         setIsDeleteModalOpen(false);
         setNoteToDelete(null);
       } catch (error) {
-        console.error('Error deleting note:', error);
+        console.error("Error deleting note:", error);
+      } finally {
+        setIsDeleting(false);
       }
     }
   };
@@ -81,8 +115,12 @@ export default function NotesPage() {
             <FiFileText className="w-7 h-7" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-[var(--text-primary)]">My Notes</h1>
-            <p className="text-sm text-[var(--text-muted)] font-medium">Capture your thoughts and ideas</p>
+            <h1 className="text-2xl font-bold text-[var(--text-primary)]">
+              My Notes
+            </h1>
+            <p className="text-sm text-[var(--text-muted)] font-medium">
+              Capture your thoughts and ideas
+            </p>
           </div>
         </div>
 
@@ -100,15 +138,15 @@ export default function NotesPage() {
 
           <div className="flex items-center bg-[var(--bg-secondary)] border border-[var(--border-color)] rounded-2xl p-1">
             <button
-              onClick={() => setViewMode('grid')}
-              className={`p-2 rounded-xl transition-all ${viewMode === 'grid' ? 'bg-indigo-500 text-white shadow-md' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+              onClick={() => setViewMode("grid")}
+              className={`p-2 rounded-xl transition-all ${viewMode === "grid" ? "bg-indigo-500 text-white shadow-md" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
               title="Grid View"
             >
               <FiGrid className="w-4 h-4" />
             </button>
             <button
-              onClick={() => setViewMode('list')}
-              className={`p-2 rounded-xl transition-all ${viewMode === 'list' ? 'bg-indigo-500 text-white shadow-md' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'}`}
+              onClick={() => setViewMode("list")}
+              className={`p-2 rounded-xl transition-all ${viewMode === "list" ? "bg-indigo-500 text-white shadow-md" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
               title="List View"
             >
               <FiList className="w-4 h-4" />
@@ -117,7 +155,7 @@ export default function NotesPage() {
 
           <button
             onClick={() => {
-              setCurrentNote({ title: '', content: '' });
+              setCurrentNote({ title: "", content: "" });
               setIsModalOpen(true);
             }}
             className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
@@ -133,7 +171,9 @@ export default function NotesPage() {
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">
             <div className="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
-            <p className="text-[var(--text-muted)] font-medium">Loading your notes...</p>
+            <p className="text-[var(--text-muted)] font-medium">
+              Loading your notes...
+            </p>
           </div>
         ) : notes.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-24 px-6 bg-[var(--bg-primary)] rounded-[2.5rem] border border-[var(--border-color)] border-dashed">
@@ -141,17 +181,17 @@ export default function NotesPage() {
               <FiFileText className="w-10 h-10" />
             </div>
             <h3 className="text-xl font-bold text-[var(--text-primary)] mb-2">
-              {debouncedSearch ? 'No matching notes found' : 'No notes yet'}
+              {debouncedSearch ? "No matching notes found" : "No notes yet"}
             </h3>
             <p className="text-[var(--text-muted)] text-center max-w-md mb-8 leading-relaxed">
               {debouncedSearch
                 ? `We couldn't find any notes matching "${debouncedSearch}". Try a different search term.`
-                : 'Start by creating your first note. It could be a reminder, a thought, or a quick list.'}
+                : "Start by creating your first note. It could be a reminder, a thought, or a quick list."}
             </p>
             {!debouncedSearch && (
               <button
                 onClick={() => {
-                  setCurrentNote({ title: '', content: '' });
+                  setCurrentNote({ title: "", content: "" });
                   setIsModalOpen(true);
                 }}
                 className="flex items-center gap-2 px-8 py-4 rounded-2xl bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/20 hover:scale-105 active:scale-95 transition-all"
@@ -162,16 +202,21 @@ export default function NotesPage() {
             )}
           </div>
         ) : (
-          <div className={viewMode === 'grid'
-            ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6"
-            : "flex flex-col gap-4"
-          }>
+          <div
+            className={
+              viewMode === "grid"
+                ? "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6"
+                : "flex flex-col gap-4"
+            }
+          >
             {notes.map((note) => (
               <div
                 key={note._id}
-                className={`group relative bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-indigo-500/50 rounded-[2rem] transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/5 ${viewMode === 'list' ? 'flex items-center p-4' : 'p-6 flex flex-col min-h-[220px]'}`}
+                className={`group relative bg-[var(--bg-primary)] border border-[var(--border-color)] hover:border-indigo-500/50 rounded-[2rem] transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/5 ${viewMode === "list" ? "flex items-center p-4" : "p-6 flex flex-col min-h-[220px]"}`}
               >
-                <div className={viewMode === 'list' ? 'flex-1 min-w-0' : 'flex-1'}>
+                <div
+                  className={viewMode === "list" ? "flex-1 min-w-0" : "flex-1"}
+                >
                   <div className="flex items-start justify-between mb-4">
                     <h3 className="font-bold text-[var(--text-primary)] group-hover:text-indigo-500 transition-colors truncate pr-8">
                       {note.title}
@@ -191,19 +236,26 @@ export default function NotesPage() {
                       </button>
                     </div>
                   </div>
-                  <p className={`text-sm text-[var(--text-secondary)] leading-relaxed mb-6 ${viewMode === 'grid' ? 'line-clamp-4' : 'line-clamp-1'}`}>
+                  <p
+                    className={`text-sm text-[var(--text-secondary)] leading-relaxed mb-6 ${viewMode === "grid" ? "line-clamp-4" : "line-clamp-1"}`}
+                  >
                     {note.content}
                   </p>
                 </div>
 
-                <div className={`flex items-center gap-2 mt-auto pt-4 border-t border-[var(--border-color)]/50 ${viewMode === 'list' ? 'hidden' : ''}`}>
+                <div
+                  className={`flex items-center gap-2 mt-auto pt-4 border-t border-[var(--border-color)]/50 ${viewMode === "list" ? "hidden" : ""}`}
+                >
                   <FiClock className="w-3 h-3 text-[var(--text-muted)]" />
                   <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
-                    {new Date(note.updatedAt || Date.now()).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                      year: 'numeric'
-                    })}
+                    {new Date(note.updatedAt || Date.now()).toLocaleDateString(
+                      "en-US",
+                      {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      },
+                    )}
                   </span>
                 </div>
               </div>
@@ -227,29 +279,40 @@ export default function NotesPage() {
       <Modal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        title={currentNote._id ? 'Edit Note' : 'New Note'}
+        title={currentNote._id ? "Edit Note" : "New Note"}
         subtitle="Organize your thoughts"
+        disableClose={isSaving}
       >
         <form onSubmit={handleSaveNote} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">Title</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">
+              Title
+            </label>
             <input
               type="text"
               required
               value={currentNote.title}
-              onChange={(e) => setCurrentNote({ ...currentNote, title: e.target.value })}
-              className="w-full px-6 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-bold text-lg"
+              onChange={(e) =>
+                setCurrentNote({ ...currentNote, title: e.target.value })
+              }
+              disabled={isSaving}
+              className="w-full px-6 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-bold text-lg disabled:opacity-60 disabled:cursor-not-allowed"
               placeholder="Give your note a title..."
             />
           </div>
           <div className="space-y-2">
-            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">Content</label>
+            <label className="text-[10px] font-bold uppercase tracking-widest text-[var(--text-muted)] ml-1">
+              Content
+            </label>
             <textarea
               required
               rows={8}
               value={currentNote.content}
-              onChange={(e) => setCurrentNote({ ...currentNote, content: e.target.value })}
-              className="w-full px-6 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all leading-relaxed"
+              onChange={(e) =>
+                setCurrentNote({ ...currentNote, content: e.target.value })
+              }
+              disabled={isSaving}
+              className="w-full px-6 py-4 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-color)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all leading-relaxed disabled:opacity-60 disabled:cursor-not-allowed"
               placeholder="Start writing..."
             />
           </div>
@@ -257,15 +320,21 @@ export default function NotesPage() {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="flex-1 px-8 py-4 rounded-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold hover:bg-[var(--bg-tertiary)] transition-all"
+              disabled={isSaving}
+              className="flex-1 px-8 py-4 rounded-2xl bg-[var(--bg-secondary)] text-[var(--text-primary)] font-bold hover:bg-[var(--bg-tertiary)] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="flex-1 px-8 py-4 rounded-2xl bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] transition-all"
+              disabled={isSaving}
+              className="flex-1 px-8 py-4 rounded-2xl bg-indigo-500 text-white font-bold shadow-lg shadow-indigo-500/25 hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {currentNote._id ? 'Update Note' : 'Save Note'}
+              {isSaving
+                ? "Saving..."
+                : currentNote._id
+                  ? "Update Note"
+                  : "Save Note"}
             </button>
           </div>
         </form>
@@ -280,6 +349,7 @@ export default function NotesPage() {
           message="Are you sure you want to permanently delete this note? This action cannot be undone."
           confirmLabel="Delete Permanently"
           variant="danger"
+          isSubmitting={isDeleting}
         />
       </Suspense>
     </div>
