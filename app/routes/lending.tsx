@@ -251,7 +251,7 @@ export default function LendingPage() {
                 )}
               </div>
 
-              <div className="flex items-center gap-2 opacity-100 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="hover-reveal-actions flex items-center gap-2">
                 {lending.status !== LendingStatus.PAID && (
                   <button
                     onClick={() => handleRepayClick(lending)}

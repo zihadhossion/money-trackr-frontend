@@ -244,7 +244,7 @@ export default function CategoriesPage() {
                   e.stopPropagation();
                   handleDelete(category._id);
                 }}
-                className="absolute top-2 right-2 sm:top-4 sm:right-4 p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-surface-50 dark:bg-surface-800 text-rose-500 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-rose-50"
+                className="hover-reveal-actions absolute top-2 right-2 sm:top-4 sm:right-4 p-1.5 sm:p-2 rounded-lg sm:rounded-xl bg-surface-50 dark:bg-surface-800 text-rose-500 hover:bg-rose-50"
                 title="Delete Category"
               >
                 <FiTrash2 className="w-3 sm:w-3.5 h-3 sm:h-3.5" />

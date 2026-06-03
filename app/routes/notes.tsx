@@ -221,7 +221,7 @@ export default function NotesPage() {
                     <h3 className="font-bold text-[var(--text-primary)] group-hover:text-indigo-500 transition-colors truncate pr-8">
                       {note.title}
                     </h3>
-                    <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity absolute top-4 right-4 sm:static">
+                    <div className="hover-reveal-actions flex items-center gap-2 absolute top-4 right-4 sm:static">
                       <button
                         onClick={() => handleEditClick(note)}
                         className="p-2 rounded-xl bg-[var(--bg-secondary)] text-[var(--text-muted)] hover:text-indigo-500 hover:bg-indigo-500/10 transition-all"
