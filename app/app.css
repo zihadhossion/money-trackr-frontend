@@ -43,6 +43,7 @@
 
   --border-color: #1e293b;
 }
+
 /* Global resets and base styles */
 body {
   background-color: var(--bg-secondary);
@@ -94,6 +95,25 @@ select:disabled {
 
 .animate-fade-in {
   animation: fadeIn 0.4s ease-out forwards;
+}
+
+/* Hover-reveal controls stay visible on touch/coarse pointers */
+.hover-reveal-actions {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.2s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-reveal-actions {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .group:hover .hover-reveal-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 /* Scrollbar styling */
