@@ -66,6 +66,7 @@ export function TransactionForm({
     e.preventDefault();
     if (isSubmitting) return;
     const submissionData = { ...formData };
+    submissionData.amount = Number(formData.amount);
 
     // Cleanup data based on type
     if (type === "income") {
@@ -86,6 +87,10 @@ export function TransactionForm({
       delete submissionData.isRecurring;
       submissionData.type = formData.lendingType;
       delete submissionData.lendingType;
+
+      if (!submissionData.dueDate) {
+        delete submissionData.dueDate;
+      }
 
       // Only include status if editing (CreateLendingDto doesn't allow it)
       if (!isEditing) {
