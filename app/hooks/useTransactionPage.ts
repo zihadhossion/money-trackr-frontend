@@ -21,6 +21,7 @@ export function useTransactionPage<T>({
   const [items, setItems] = useState<T[]>([]);
   const [totalPages, setTotalPages] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
+  const [periodTotal, setPeriodTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
@@ -53,6 +54,7 @@ export function useTransactionPage<T>({
       setItems(response.data[dataKey] || []);
       setTotalPages(response.data.totalPages);
       setTotalCount(response.data.total);
+      setPeriodTotal(response.data.periodTotal ?? 0);
     } catch (error) {
       console.error(`Failed to fetch data from ${endpoint}:`, error);
     } finally {
@@ -74,6 +76,7 @@ export function useTransactionPage<T>({
     setItems,
     totalPages,
     totalCount,
+    periodTotal,
     loading,
     setLoading,
     currentPage,

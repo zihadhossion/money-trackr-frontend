@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { FiFilter } from 'react-icons/fi';
 import api from '../services/api';
 import { useSettings } from '../contexts/SettingsContext';
@@ -20,7 +20,7 @@ export default function ExpensesPage() {
     extraQueryParams: filterCategory ? `category=${filterCategory}` : ''
   });
 
-  const { items: expenses, fetchData, setShowModal } = pageState;
+  const { items: expenses, fetchData, setShowModal, periodTotal } = pageState;
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
 
@@ -77,10 +77,6 @@ export default function ExpensesPage() {
     return categories.find(c => c.name === categoryName) || { icon: '📦', color: '#6366f1' };
   }, [categories]);
 
-  const totalExpenses = useMemo(() => {
-    return expenses.reduce((sum, expense) => sum + expense.amount, 0);
-  }, [expenses]);
-
   const handleEdit = useCallback((expense: Expense) => {
     setEditingExpense(expense);
     setShowModal(true);
@@ -98,7 +94,7 @@ export default function ExpensesPage() {
       title="Expenses"
       subtitle={
         <>
-          Monthly spending: <span className="text-rose-500 font-extrabold text-lg">{currencySymbol}{totalExpenses.toLocaleString()}</span>
+          Monthly spending: <span className="text-rose-500 font-extrabold text-lg">{currencySymbol}{periodTotal.toLocaleString()}</span>
         </>
       }
       filterExtra={
