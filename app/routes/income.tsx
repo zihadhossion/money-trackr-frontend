@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import api from '../services/api';
 import { useSettings } from '../contexts/SettingsContext';
 import { getCurrencySymbol } from '../utils/currency';
@@ -17,7 +17,7 @@ export default function IncomePage() {
     dataKey: 'incomes'
   });
 
-  const { items: incomes, fetchData, setShowModal } = pageState;
+  const { items: incomes, fetchData, setShowModal, periodTotal } = pageState;
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingIncome, setEditingIncome] = useState<Income | null>(null);
 
@@ -74,10 +74,6 @@ export default function IncomePage() {
     return categories.find(c => c.name === categoryName) || { icon: '💵', color: '#10b981' };
   }, [categories]);
 
-  const totalIncome = useMemo(() => {
-    return incomes.reduce((sum, income) => sum + income.amount, 0);
-  }, [incomes]);
-
   const handleEdit = useCallback((income: Income) => {
     setEditingIncome(income);
     setShowModal(true);
@@ -95,7 +91,7 @@ export default function IncomePage() {
       title="Income"
       subtitle={
         <>
-          Monthly revenue: <span className="text-emerald-500 font-extrabold text-lg">{currencySymbol}{totalIncome.toLocaleString()}</span>
+          Monthly revenue: <span className="text-emerald-500 font-extrabold text-lg">{currencySymbol}{periodTotal.toLocaleString()}</span>
         </>
       }
       categories={categories}
