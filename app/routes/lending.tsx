@@ -8,6 +8,7 @@ import {
   FiCheckCircle,
   FiEdit2,
   FiTrash2,
+  FiFilter,
 } from "react-icons/fi";
 import { format } from "date-fns";
 import { useSettings } from "../contexts/SettingsContext";
@@ -23,11 +24,21 @@ import type { Lending, CreateLendingDto } from "../types/lending.d";
 
 export default function LendingPage() {
   const { settings } = useSettings();
+  const [filterType_, setFilterType_] = useState("");
+  const [filterStatus, setFilterStatus] = useState("");
+
+  const extraQueryParams = [
+    filterType_ ? `type=${filterType_}` : "",
+    filterStatus ? `status=${filterStatus}` : "",
+  ]
+    .filter(Boolean)
+    .join("&");
 
   const pageState = useTransactionPage<Lending>({
     endpoint: "/lending",
     dataKey: "lendings",
     initialFilterType: "all",
+    extraQueryParams,
   });
 
   const {
@@ -182,6 +193,35 @@ export default function LendingPage() {
           </div>
         </div>
       }
+      filterExtra={
+        <>
+          <div className="relative group flex-1 xl:flex-initial">
+            <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none group-focus-within:text-indigo-500 transition-colors" />
+            <select
+              value={filterType_}
+              onChange={(e) => setFilterType_(e.target.value)}
+              className="w-full pl-10 pr-6 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all appearance-none cursor-pointer"
+            >
+              <option value="">All Types</option>
+              <option value="LENT">Lent</option>
+              <option value="BORROWED">Borrowed</option>
+            </select>
+          </div>
+          <div className="relative group flex-1 xl:flex-initial">
+            <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none group-focus-within:text-indigo-500 transition-colors" />
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="w-full pl-10 pr-6 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all appearance-none cursor-pointer"
+            >
+              <option value="">All Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="PARTIAL">Partial</option>
+              <option value="PAID">Paid</option>
+            </select>
+          </div>
+        </>
+      }
       editingItem={editingLending}
       setEditingItem={setEditingLending}
       onAddClick={() => {
@@ -235,8 +275,8 @@ export default function LendingPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-6 pl-13 sm:pl-0">
-              <div className="text-left sm:text-right">
+            <div className="flex items-center gap-4 sm:gap-6 pl-13 sm:pl-0 sm:ml-auto">
+              <div className="text-left sm:text-right sm:w-36 flex-shrink-0">
                 <p
                   className={`font-black text-base sm:text-lg ${lending.type === LendingType.LENT ? "text-green-500" : "text-rose-500"}`}
                 >
@@ -251,7 +291,7 @@ export default function LendingPage() {
                 )}
               </div>
 
-              <div className="hover-reveal-actions flex items-center gap-2">
+              <div className="flex items-center gap-2 w-32 flex-shrink-0 justify-end">
                 {lending.status !== LendingStatus.PAID && (
                   <button
                     onClick={() => handleRepayClick(lending)}
