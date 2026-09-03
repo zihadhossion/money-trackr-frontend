@@ -42,7 +42,6 @@ export default function ExpensesPage() {
     category: formData.category,
     date: formData.date,
     notes: formData.notes ?? '',
-    isRecurring: Boolean(formData.isRecurring),
   });
 
   const handleFormSubmit = async (formData: any) => {
@@ -126,7 +125,6 @@ export default function ExpensesPage() {
           amount={expense.amount}
           date={expense.date}
           notes={expense.notes}
-          isRecurring={expense.isRecurring}
           type="expense"
           categoryInfo={getCategoryInfo(expense.category)}
           onEdit={() => handleEdit(expense)}

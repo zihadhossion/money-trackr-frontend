@@ -40,8 +40,6 @@ export function TransactionForm({
     notes: "",
     // Income specific
     source: "",
-    // Expense specific
-    isRecurring: false,
     // Lending specific
     personName: "",
     lendingType: "LENT", // 'LENT' or 'BORROWED'
@@ -70,7 +68,6 @@ export function TransactionForm({
 
     // Cleanup data based on type
     if (type === "income") {
-      delete submissionData.isRecurring;
       delete submissionData.personName;
       delete submissionData.lendingType;
       delete submissionData.dueDate;
@@ -84,7 +81,6 @@ export function TransactionForm({
     } else if (type === "lending") {
       delete submissionData.category;
       delete submissionData.source;
-      delete submissionData.isRecurring;
       submissionData.type = formData.lendingType;
       delete submissionData.lendingType;
 
@@ -285,28 +281,6 @@ export function TransactionForm({
             }
           />
         </div>
-
-        {/* Recurring Toggle (Expense only) */}
-        {type === "expense" && (
-          <div className="flex items-center gap-3 p-4 bg-surface-50 dark:bg-surface-800/30 rounded-2xl border border-[var(--border-color)]">
-            <input
-              type="checkbox"
-              id="isRecurring"
-              checked={formData.isRecurring}
-              onChange={(e) =>
-                setFormData({ ...formData, isRecurring: e.target.checked })
-              }
-              disabled={isSubmitting}
-              className={`w-5 h-5 rounded-lg border-2 border-[var(--border-color)] text-${themeColor}-500 focus:ring-offset-0 focus:ring-0 cursor-pointer`}
-            />
-            <label
-              htmlFor="isRecurring"
-              className="text-[var(--text-primary)] text-xs font-bold uppercase tracking-wider cursor-pointer"
-            >
-              Recurring Transaction
-            </label>
-          </div>
-        )}
 
         {/* Status (Lending edit only) */}
         {type === "lending" && isEditing && (
