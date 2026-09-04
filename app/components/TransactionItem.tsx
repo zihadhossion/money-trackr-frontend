@@ -11,7 +11,6 @@ interface TransactionItemProps {
   amount: number;
   date: string;
   notes?: string;
-  isRecurring?: boolean;
   type: "expense" | "income";
   categoryInfo: { icon: string; color: string };
   onEdit: (id: string) => void;
@@ -26,7 +25,6 @@ const TransactionItem = React.memo(
     amount,
     date,
     notes,
-    isRecurring,
     type,
     categoryInfo,
     onEdit,
@@ -57,16 +55,9 @@ const TransactionItem = React.memo(
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 mb-0.5">
-              <p className="font-extrabold text-[var(--text-primary)] text-sm sm:text-base tracking-tight truncate">
-                {categoryName}
-              </p>
-              {isRecurring && (
-                <span className="px-1.5 py-0.5 sm:px-2 sm:py-0.5 rounded-lg text-[8px] sm:text-[9px] font-black uppercase tracking-wider bg-indigo-50 text-indigo-500 dark:bg-indigo-950/40 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30">
-                  Rec.
-                </span>
-              )}
-            </div>
+            <p className="font-extrabold text-[var(--text-primary)] text-sm sm:text-base tracking-tight truncate mb-0.5">
+              {categoryName}
+            </p>
             <p className="text-[10px] sm:text-xs font-bold text-[var(--text-muted)] flex items-center gap-1.5 sm:gap-2">
               <span className="truncate max-w-[120px] sm:max-w-[200px]">
                 {notes || "No description"}
