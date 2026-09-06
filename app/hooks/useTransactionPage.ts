@@ -27,13 +27,22 @@ export function useTransactionPage<T>({
   const [selectedMonth, setSelectedMonth] = useState(new Date().getMonth() + 1);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [filterType, setFilterType] = useState<'monthly' | 'all'>(initialFilterType);
+  const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [itemToDelete, setItemToDelete] = useState<string | null>(null);
 
+  // Typing must not fire a request per keystroke, and it must not leave the
+  // user on page 4 of a result set that no longer has four pages.
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search), 400);
+    return () => clearTimeout(timer);
+  }, [search]);
+
   useEffect(() => {
     setCurrentPage(1);
-  }, [selectedMonth, selectedYear, filterType, extraQueryParams, ...additionalDeps]);
+  }, [selectedMonth, selectedYear, filterType, extraQueryParams, debouncedSearch, ...additionalDeps]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -50,6 +59,10 @@ export function useTransactionPage<T>({
         url += extraQueryParams.startsWith('&') ? extraQueryParams : `&${extraQueryParams}`;
       }
 
+      if (debouncedSearch) {
+        url += `&search=${encodeURIComponent(debouncedSearch)}`;
+      }
+
       const response = await api.get(url);
       setItems(response.data[dataKey] || []);
       setTotalPages(response.data.totalPages);
@@ -60,7 +73,7 @@ export function useTransactionPage<T>({
     } finally {
       setLoading(false);
     }
-  }, [endpoint, dataKey, currentPage, itemsPerPage, selectedMonth, selectedYear, filterType, extraQueryParams, ...additionalDeps]);
+  }, [endpoint, dataKey, currentPage, itemsPerPage, selectedMonth, selectedYear, filterType, extraQueryParams, debouncedSearch, ...additionalDeps]);
 
   useEffect(() => {
     fetchData();
@@ -87,6 +100,9 @@ export function useTransactionPage<T>({
     setSelectedYear,
     filterType,
     setFilterType,
+    search,
+    setSearch,
+    debouncedSearch,
     showModal,
     setShowModal,
     showDeleteModal,

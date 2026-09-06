@@ -91,6 +91,9 @@ export default function ExpensesPage() {
       {...pageState}
       type="expense"
       title="Expenses"
+      searchPlaceholder="Search expenses"
+      activeFilters={filterCategory ? [{ key: 'category', value: filterCategory, onRemove: () => setFilterCategory('') }] : []}
+      onClearFilters={() => setFilterCategory('')}
       subtitle={
         <>
           Monthly spending: <span className="text-rose-500 font-extrabold text-lg">{currencySymbol}{periodTotal.toLocaleString()}</span>

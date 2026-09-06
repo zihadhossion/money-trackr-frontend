@@ -152,6 +152,12 @@ export default function LendingPage() {
     <TransactionPageTemplate<Lending>
       {...pageState}
       type="lending"
+      searchPlaceholder="Search by name"
+      activeFilters={[
+        ...(filterType_ ? [{ key: 'type', label: 'Type', value: filterType_ === 'LENT' ? 'Lent' : 'Borrowed', onRemove: () => setFilterType_('') }] : []),
+        ...(filterStatus ? [{ key: 'status', label: 'Status', value: filterStatus.charAt(0) + filterStatus.slice(1).toLowerCase(), onRemove: () => setFilterStatus('') }] : []),
+      ]}
+      onClearFilters={() => { setFilterType_(''); setFilterStatus(''); }}
       title="Lending & Borrowing"
       subtitle={
         pageState.filterType === "all"
