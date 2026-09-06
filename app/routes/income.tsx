@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
+import { FiFilter } from 'react-icons/fi';
 import api from '../services/api';
 import { useSettings } from '../contexts/SettingsContext';
 import { getCurrencySymbol } from '../utils/currency';
@@ -12,9 +13,12 @@ export default function IncomePage() {
   const { settings } = useSettings();
   const currencySymbol = getCurrencySymbol(settings.currency);
 
+  const [filterCategory, setFilterCategory] = useState('');
+
   const pageState = useTransactionPage<Income>({
     endpoint: '/income',
-    dataKey: 'incomes'
+    dataKey: 'incomes',
+    extraQueryParams: filterCategory ? `category=${filterCategory}` : ''
   });
 
   const { items: incomes, fetchData, setShowModal, periodTotal } = pageState;
@@ -89,6 +93,25 @@ export default function IncomePage() {
       {...pageState}
       type="income"
       title="Income"
+      searchPlaceholder="Search income"
+      activeFilters={filterCategory ? [{ key: 'category', value: filterCategory, onRemove: () => setFilterCategory('') }] : []}
+      onClearFilters={() => setFilterCategory('')}
+      filterExtra={
+        <div className="relative group flex-1 xl:flex-initial">
+          <FiFilter className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none group-focus-within:text-emerald-500 transition-colors" />
+          <select
+            value={filterCategory}
+            onChange={e => setFilterCategory(e.target.value)}
+            aria-label="Filter by category"
+            className="w-full pl-10 pr-6 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-bold shadow-sm focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 transition-all appearance-none cursor-pointer"
+          >
+            <option value="">All Categories</option>
+            {categories.map(cat => (
+              <option key={cat._id} value={cat.name}>{cat.name}</option>
+            ))}
+          </select>
+        </div>
+      }
       subtitle={
         <>
           Monthly revenue: <span className="text-emerald-500 font-extrabold text-lg">{currencySymbol}{periodTotal.toLocaleString()}</span>

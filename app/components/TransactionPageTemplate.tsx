@@ -1,11 +1,12 @@
 import { ReactNode, lazy, Suspense, memo, useState } from "react";
-import { FiPlus } from "react-icons/fi";
+import { FiPlus, FiSearch, FiX } from "react-icons/fi";
 import { Modal } from "./Modal";
 const ConfirmModal = lazy(() =>
   import("./ConfirmModal").then((m) => ({ default: m.ConfirmModal })),
 );
 import { Pagination } from "./Pagination";
 import { DateFilter } from "./DateFilter";
+import { ActiveFilterChips, type ActiveFilter } from "./ActiveFilterChips";
 const TransactionForm = lazy(() =>
   import("./TransactionForm").then((m) => ({ default: m.TransactionForm })),
 );
@@ -41,6 +42,14 @@ interface TransactionPageTemplateProps<T> {
   setSelectedYear: (year: number) => void;
   filterType: "monthly" | "all";
   setFilterType: (type: "monthly" | "all") => void;
+
+  search: string;
+  setSearch: (value: string) => void;
+  searchPlaceholder: string;
+  /** What the user has chosen, shown above the list so it can be undone
+   *  without reopening the controls it was set in. */
+  activeFilters?: ActiveFilter[];
+  onClearFilters?: () => void;
 
   showModal: boolean;
   setShowModal: (show: boolean) => void;
@@ -95,6 +104,11 @@ function TransactionPageTemplateRaw<T>({
   setSelectedYear,
   filterType,
   setFilterType,
+  search,
+  setSearch,
+  searchPlaceholder,
+  activeFilters = [],
+  onClearFilters,
   showModal,
   setShowModal,
   showDeleteModal,
@@ -174,6 +188,18 @@ function TransactionPageTemplateRaw<T>({
         </div>
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+          <div className="relative group flex-1 xl:flex-initial">
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none group-focus-within:text-indigo-500 transition-colors w-4 h-4" />
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder}
+              className="w-full pl-10 pr-4 py-3 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-primary)] text-[var(--text-primary)] text-sm font-medium shadow-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all"
+            />
+          </div>
+
           <DateFilter
             filterType={filterType}
             setFilterType={setFilterType}
@@ -201,6 +227,15 @@ function TransactionPageTemplateRaw<T>({
           </button>
         </div>
       </div>
+
+      {(activeFilters.length > 0 || search) && (
+        <ActiveFilterChips
+          filters={activeFilters}
+          searchTerm={search}
+          onClearSearch={() => setSearch("")}
+          onClearAll={() => { setSearch(""); onClearFilters?.(); }}
+        />
+      )}
 
       {/* Stats (Grid format for Lending, etc.) */}
       {statsContent}
