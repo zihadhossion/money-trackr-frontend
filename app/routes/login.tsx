@@ -82,7 +82,7 @@ export default function Login() {
         <div className="w-full max-w-sm space-y-10">
           <div className="space-y-2 lg:text-left text-center">
             <h2 className="text-4xl font-black text-[var(--text-primary)] tracking-tight">Sign In</h2>
-            <p className="text-[var(--text-muted)] font-bold uppercase tracking-widest text-[10px]">Access your secure workstation</p>
+            <p className="text-[var(--text-muted)] font-bold uppercase tracking-widest text-[10px]">Sign in to your account</p>
           </div>
 
           <div className="space-y-6">
@@ -108,9 +108,22 @@ export default function Login() {
             )}
           </div>
 
-          <p className="text-center text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest leading-relaxed">
-            Proprietary technology. <br /> Built for financial excellence.
-          </p>
+          <div className="space-y-2">
+            <p className="text-center text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-widest leading-relaxed">
+              Track your income, expenses, and lending <br /> in one place.
+            </p>
+            <p className="text-center text-[10px] text-[var(--text-muted)] font-bold">
+              Built by{' '}
+              <a
+                href="https://zihadhossion.me/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors"
+              >
+                Zihad Hossion
+              </a>
+            </p>
+          </div>
         </div>
       </div>
     </div>

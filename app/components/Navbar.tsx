@@ -85,7 +85,6 @@ const Navbar = memo(function Navbar() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="font-bold truncate text-[var(--text-primary)] text-sm">{user?.displayName}</p>
-                <p className="text-[10px] uppercase tracking-wider font-bold text-[var(--text-muted)] truncate">Free Account</p>
               </div>
             </div>
             

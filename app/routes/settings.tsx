@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router';
-import { FiMoon, FiSun, FiSettings, FiBriefcase, FiZap, FiBook, FiShield, FiUser, FiUpload } from 'react-icons/fi';
+import { FiMoon, FiSun, FiSettings, FiBriefcase, FiBook, FiShield, FiUser, FiUpload } from 'react-icons/fi';
 import { Select } from '../components/Select';
 import { useTheme } from '../contexts/ThemeContext';
 import { useSettings } from '../contexts/SettingsContext';
@@ -88,6 +88,13 @@ export default function SettingsPage() {
 
   const displayedPhoto = previewUrl || user?.photoURL || '';
 
+  // Theme and the profile photo save themselves the moment they change, so the
+  // button only tracks the three fields that actually wait for it.
+  const isDirty =
+    profile.displayName.trim() !== (user?.displayName ?? '').trim() ||
+    settings.currency !== globalSettings.currency ||
+    Number(settings.monthlyBudget) !== Number(globalSettings.monthlyBudget);
+
   if (loading) {
     return (
       <div className="space-y-6 animate-pulse max-w-2xl w-full">
@@ -103,9 +110,9 @@ export default function SettingsPage() {
     <div className="space-y-8 max-w-3xl w-full animate-fade-in">
       {/* Header */}
       <div className="space-y-1">
-        <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">System Settings</h1>
+        <h1 className="text-3xl lg:text-4xl font-black text-[var(--text-primary)] tracking-tight">Settings</h1>
         <p className="text-[var(--text-secondary)] font-medium flex items-center gap-2">
-          Customize your workstation experience.
+          Manage your profile, currency, and budget.
         </p>
       </div>
 
@@ -118,7 +125,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <h3 className="font-extrabold text-[var(--text-primary)] text-base sm:text-lg tracking-tight">Profile</h3>
-              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Account Identity</p>
+              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Your name and photo</p>
             </div>
           </div>
 
@@ -167,6 +174,9 @@ export default function SettingsPage() {
                 </div>
                 <p className="text-[11px] font-bold text-[var(--text-muted)]">
                   or click to browse (JPG, PNG, WEBP, GIF up to 2MB)
+                </p>
+                <p className="text-[11px] font-bold text-[var(--text-muted)]">
+                  Your photo is saved as soon as you pick it.
                 </p>
                 <input
                   ref={fileInputRef}
@@ -218,8 +228,8 @@ export default function SettingsPage() {
               <FiSettings />
             </div>
             <div>
-              <h3 className="font-extrabold text-[var(--text-primary)] text-base sm:text-lg tracking-tight">Configuration</h3>
-              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Core Preferences</p>
+              <h3 className="font-extrabold text-[var(--text-primary)] text-base sm:text-lg tracking-tight">Preferences</h3>
+              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Currency used across the app</p>
             </div>
           </div>
 
@@ -228,7 +238,7 @@ export default function SettingsPage() {
               label={
                 <div className="space-y-1">
                   <label className="text-sm font-black text-[var(--text-primary)] tracking-tight">Base Currency</label>
-                  <p className="text-[11px] sm:text-xs font-bold text-[var(--text-muted)] max-w-[240px]">This will be used for all totals and statistical charts.</p>
+                  <p className="text-[11px] sm:text-xs font-bold text-[var(--text-muted)] max-w-[240px]">Used for every total and chart.</p>
                 </div>
               }
               containerClass="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-start"
@@ -242,14 +252,24 @@ export default function SettingsPage() {
               <option value="GBP">£ GBP - British Pound</option>
               <option value="INR">₹ INR - Indian Rupee</option>
             </Select>
+          </div>
+        </section>
 
-            {/* Theme Selector */}
-            <div className="space-y-4">
-              <div className="space-y-1">
-                <label className="text-sm font-black text-[var(--text-primary)] tracking-tight">Workstation Interface</label>
-                <p className="text-[11px] sm:text-xs font-bold text-[var(--text-muted)]">Select an appearance theme that suits your productivity style.</p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        {/* Appearance Card */}
+        <section className="bg-[var(--bg-primary)] rounded-[24px] sm:rounded-[32px] border border-[var(--border-color)] overflow-hidden shadow-premium">
+          <div className="p-5 sm:p-8 border-b border-[var(--border-color)] bg-surface-50 dark:bg-surface-900/40 flex items-center gap-4">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-amber-500 text-white flex items-center justify-center text-lg sm:text-xl shadow-lg shadow-amber-500/20">
+              <FiSun />
+            </div>
+            <div>
+              <h3 className="font-extrabold text-[var(--text-primary)] text-base sm:text-lg tracking-tight">Appearance</h3>
+              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Applies right away</p>
+            </div>
+          </div>
+
+          <div className="p-5 sm:p-8 space-y-4">
+            <p className="text-[11px] sm:text-xs font-bold text-[var(--text-muted)]">Choose how Money Trackr looks. This one saves itself.</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <button
                   onClick={() => handleThemeChange('light')}
                   className={`flex items-center gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl sm:rounded-[24px] border-2 transition-all duration-300 ${theme === 'light'
@@ -261,8 +281,8 @@ export default function SettingsPage() {
                     <FiSun />
                   </div>
                   <div className="text-left">
-                    <p className="font-extrabold text-[var(--text-primary)] text-sm">Arctic Light</p>
-                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">Clean & Sharp</p>
+                    <p className="font-extrabold text-[var(--text-primary)] text-sm">Light</p>
+                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">Bright and clean</p>
                   </div>
                 </button>
                 <button
@@ -276,11 +296,10 @@ export default function SettingsPage() {
                     <FiMoon />
                   </div>
                   <div className="text-left">
-                    <p className="font-extrabold text-[var(--text-primary)] text-sm">Deep Space</p>
-                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">Focus Oriented</p>
+                    <p className="font-extrabold text-[var(--text-primary)] text-sm">Dark</p>
+                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-[var(--text-muted)]">Easier on the eyes</p>
                   </div>
                 </button>
-              </div>
             </div>
           </div>
         </section>
@@ -292,16 +311,16 @@ export default function SettingsPage() {
               <FiBriefcase />
             </div>
             <div>
-              <h3 className="font-extrabold text-[var(--text-primary)] text-base sm:text-lg tracking-tight">Financial Guardrails</h3>
-              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Budgeting Logic</p>
+              <h3 className="font-extrabold text-[var(--text-primary)] text-base sm:text-lg tracking-tight">Budget</h3>
+              <p className="text-[9px] sm:text-[10px] uppercase font-black tracking-widest text-[var(--text-muted)]">Your monthly spending limit</p>
             </div>
           </div>
 
           <div className="p-8 space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
               <div className="space-y-1">
-                <label className="text-sm font-black text-[var(--text-primary)] tracking-tight">Monthly Limit Warning</label>
-                <p className="text-xs font-bold text-[var(--text-muted)] max-w-[240px]">System will notify you once utilization crosses 80% threshold.</p>
+                <label className="text-sm font-black text-[var(--text-primary)] tracking-tight">Monthly budget</label>
+                <p className="text-xs font-bold text-[var(--text-muted)] max-w-[240px]">We'll warn you when you've spent 80% of your budget.</p>
               </div>
               <div className="relative">
                 <span className="absolute left-5 top-1/2 -translate-y-1/2 font-black text-[var(--text-muted)] text-lg mr-2">{getCurrencySymbol(settings.currency)}</span>
@@ -315,49 +334,36 @@ export default function SettingsPage() {
                 />
               </div>
             </div>
-
-            {/* Feature Highlights */}
-            <div className="p-6 rounded-3xl bg-indigo-50/50 dark:bg-indigo-950/10 border border-indigo-100 dark:border-indigo-900/30 flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500 text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <FiZap />
-              </div>
-              <div className="space-y-1">
-                <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">Precision Analytics Enabled</p>
-                <p className="text-[11px] font-medium text-[var(--text-secondary)] leading-relaxed">Your data is automatically synced across all workstation instances for real-time visualization.</p>
-              </div>
-            </div>
           </div>
         </section>
 
-        {/* Global Save Action */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-6 sm:p-8 bg-[var(--bg-primary)] rounded-[32px] border-2 border-indigo-500/20 shadow-premium group gap-6">
-          <div>
-            <p className="font-black text-[var(--text-primary)] text-lg tracking-tight group-hover:text-indigo-500 transition-colors">Apply System Changes</p>
-            <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)]">Commit configuration to cloud server</p>
-          </div>
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className={`flex items-center justify-center gap-3 px-10 py-4 rounded-2xl font-black text-sm uppercase tracking-widest shadow-xl transition-all active:scale-95 disabled:opacity-50 ${saved
-              ? 'bg-emerald-500 text-white shadow-emerald-500/20'
-              : 'bg-indigo-500 text-white shadow-indigo-500/20 hover:bg-indigo-600 hover:-translate-y-1'
-              }`}
-          >
-            {saving ? (
-              <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <>
-                {saved ? 'Synchronized ✓' : 'Save Changes'}
-              </>
-            )}
-          </button>
-        </div>
       </div>
 
-      {/* Station Resources */}
+      {/* Sticky Save Action */}
+      <div className="sticky bottom-4 z-20 flex items-center justify-between gap-4 p-4 sm:p-5 bg-[var(--bg-primary)] rounded-[24px] border-2 border-[var(--border-color)] shadow-premium">
+        <p className="text-xs sm:text-sm font-bold text-[var(--text-muted)]">
+          {isDirty ? 'You have unsaved changes.' : 'Everything is saved.'}
+        </p>
+        <button
+          onClick={handleSave}
+          disabled={saving || !isDirty}
+          className={`flex items-center justify-center gap-3 px-6 sm:px-10 py-3 sm:py-4 rounded-2xl font-black text-xs sm:text-sm uppercase tracking-widest shadow-xl transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none ${saved
+            ? 'bg-emerald-500 text-white shadow-emerald-500/20'
+            : 'bg-indigo-500 text-white shadow-indigo-500/20 enabled:hover:bg-indigo-600'
+            }`}
+        >
+          {saving ? (
+            <div className="w-5 h-5 border-4 border-white border-t-transparent rounded-full animate-spin" />
+          ) : (
+            <>{saved ? 'Saved ✓' : 'Save Changes'}</>
+          )}
+        </button>
+      </div>
+
+      {/* Help */}
       <section className="space-y-4">
         <div className="flex items-center justify-between px-2">
-          <h3 className="text-xs font-black uppercase tracking-widest text-[var(--text-muted)]">Station Resources</h3>
+          <h3 className="text-xs font-black uppercase tracking-widest text-[var(--text-muted)]">Help</h3>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Link
@@ -369,8 +375,8 @@ export default function SettingsPage() {
                 <FiBook />
               </div>
               <div>
-                <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">System Documentation</p>
-                <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">User Guide & Core Logic</p>
+                <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">Usage Guide</p>
+                <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">How to use Money Trackr</p>
               </div>
             </div>
           </Link>
@@ -383,8 +389,8 @@ export default function SettingsPage() {
                 <FiShield />
               </div>
               <div>
-                <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">Security Audit</p>
-                <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">Protocol Integrity Report</p>
+                <p className="font-black text-[var(--text-primary)] text-sm tracking-tight">Security</p>
+                <p className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wide">How your data is protected</p>
               </div>
             </div>
           </Link>
@@ -392,11 +398,21 @@ export default function SettingsPage() {
       </section>
 
 
-      {/* App Terminal Footer */}
+      {/* Footer */}
       <div className="pt-8 pb-12 flex flex-col md:flex-row md:items-center justify-between border-t border-[var(--border-color)] opacity-70">
         <div className="space-y-1">
-          <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">Money Trackr v1.0.4 - Premium Core</p>
-          <p className="text-[10px] font-bold text-[var(--text-muted)]">© {new Date().getFullYear()} Proprietary Financial Architecture. All results encrypted.</p>
+          <p className="text-[10px] font-black uppercase tracking-widest text-[var(--text-primary)]">Money Trackr v1.0.4</p>
+          <p className="text-[10px] font-bold text-[var(--text-muted)]">
+            © {new Date().getFullYear()} Money Trackr · Built by{' '}
+            <a
+              href="https://zihadhossion.me/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 hover:text-[var(--text-primary)] transition-colors"
+            >
+              Zihad Hossion
+            </a>
+          </p>
         </div>
       </div>
     </div>
