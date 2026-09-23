@@ -1,15 +1,35 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { useGoogleLogin } from '@react-oauth/google';
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from 'react';
+import { useGoogleLogin, useGoogleOneTapLogin, googleLogout } from '@react-oauth/google';
 import api from '../services/api';
 import type { User } from '../types/user.d';
 import type { AuthContextType } from '../types/auth.d';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const ONE_TAP_SUPPRESS_MS = 30_000;
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [oneTapSuppressed, setOneTapSuppressed] = useState(false);
+  const isAuthenticated = !!user;
+
+  const authenticatedRef = useRef(false);
+  const signInInFlightRef = useRef(false);
+  const suppressTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    authenticatedRef.current = !!user;
+  }, [user]);
+
+  useEffect(() => {
+    return () => {
+      if (suppressTimerRef.current) {
+        clearTimeout(suppressTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -43,23 +63,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkAuth();
   }, []);
 
+  const completeGoogleLogin = async (payload: { accessToken?: string; credential?: string }) => {
+    if (authenticatedRef.current || signInInFlightRef.current) {
+      return;
+    }
+    signInInFlightRef.current = true;
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await api.post('/auth/login', payload);
+
+      if (response.data.success) {
+        authenticatedRef.current = true;
+        setUser(response.data.user);
+      }
+    } catch (err: any) {
+      console.error('Sign in API error:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to authenticate with server');
+    } finally {
+      signInInFlightRef.current = false;
+      setLoading(false);
+    }
+  };
+
   const googleLogin = useGoogleLogin({
     onSuccess: async (tokenResponse) => {
-      try {
-        setLoading(true);
-        setError(null);
-        // Send Google access token to backend
-        const response = await api.post('/auth/login', { accessToken: tokenResponse.access_token });
-
-        if (response.data.success) {
-          setUser(response.data.user);
-        }
-      } catch (err: any) {
-        console.error('Sign in API error:', err);
-        setError(err.response?.data?.message || err.message || 'Failed to authenticate with server');
-      } finally {
-        setLoading(false);
-      }
+      await completeGoogleLogin({ accessToken: tokenResponse.access_token });
     },
     onError: (errorResponse) => {
       console.error('Google login error:', errorResponse);
@@ -68,10 +97,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   });
 
+  useGoogleOneTapLogin({
+    onSuccess: async ({ credential }) => {
+      if (!credential) {
+        return;
+      }
+      await completeGoogleLogin({ credential });
+    },
+    onError: () => {
+      console.error('Google One Tap error');
+      setError('Failed to sign in with Google');
+      setLoading(false);
+    },
+    disabled: loading || isAuthenticated || oneTapSuppressed,
+    cancel_on_tap_outside: false,
+  });
+
   const signIn = async () => {
     setLoading(true);
     setError(null);
     try {
+      // Dismiss One Tap so it cannot double-authenticate alongside the popup
+      (window as any).google?.accounts?.id?.cancel?.();
       googleLogin();
     } catch (err: any) {
       console.error('Sign in trigger error:', err);
@@ -122,7 +169,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     try {
       await api.post('/auth/logout');
+      authenticatedRef.current = false;
       setUser(null);
+      // Prevent One Tap from immediately signing the user back in
+      googleLogout();
+      setOneTapSuppressed(true);
+      if (suppressTimerRef.current) {
+        clearTimeout(suppressTimerRef.current);
+      }
+      suppressTimerRef.current = setTimeout(() => {
+        setOneTapSuppressed(false);
+        suppressTimerRef.current = null;
+      }, ONE_TAP_SUPPRESS_MS);
     } catch (err: any) {
       console.error('Sign out error:', err);
       setError(err.message || 'Failed to sign out');
@@ -141,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signOut,
         updateUser,
         uploadProfileImage,
-        isAuthenticated: !!user,
+        isAuthenticated,
       }}
     >
       {children}
